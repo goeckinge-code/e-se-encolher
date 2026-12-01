@@ -89,12 +89,12 @@ p{margin:0}
 /* ---------- tela de carregamento ---------- */
 .loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;
   padding-left:var(--gutter);padding-right:var(--gutter-r)}
-.loader__snow{position:absolute;inset:0;width:100%;height:100%}
 .loader__inner{position:relative;display:grid;justify-items:center;gap:18px;width:min(460px,88vw)}
 .loader__peng{width:min(210px,48vw);height:auto;filter:drop-shadow(0 12px 40px rgba(255,255,255,.14))}
 .loader__word{font:800 clamp(28px,7vw,40px)/1 var(--f-display);letter-spacing:.42em;margin-right:-.42em}
-.loader__track{width:100%;height:auto;aspect-ratio:380 / 200;display:block;margin-top:-6px}
-.loader__pct{font:500 12px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.12em;margin-top:-10px}
+.loader__bar{width:min(300px,72vw);height:10px;border-radius:999px;padding:2px;margin-top:10px}
+.loader__fill{display:block;height:100%;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--c-transp),var(--c-up) 55%,#fff);box-shadow:0 0 14px rgba(94,230,160,.55)}
+.loader__pct{font:500 12px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.12em}
 .loader.is-done{animation:loaderOut .65s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes loaderOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 
@@ -115,7 +115,7 @@ p{margin:0}
 /* ---------- palco do celular (hero com scroll) ---------- */
 .stage{position:relative;z-index:1;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 .stage__grid{height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:32px;
-  padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:96px}
+  padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:60px}
 .captions{position:relative;min-height:340px}
 .cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:34rem}
 .cap[data-i="0"]{position:relative}
@@ -209,7 +209,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .note p{color:rgba(255,255,255,.92);font-size:.9em;line-height:1.3}
 
 @media (max-width:860px){
-  .stage__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:78px}
+  .stage__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:40px}
   .captions{min-height:0}
   .cap{position:absolute;justify-content:flex-start;gap:10px;max-width:none}
   .cap[data-i="0"]{position:relative}
@@ -223,30 +223,13 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 }
 @media (max-width:380px){.cap .actions .btn:nth-child(2){display:none}}
 
-/* barra de progresso da apresentação do celular */
-.sprog{position:absolute;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);
-  width:min(620px, calc(100% - 32px));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;
-  padding:12px 18px 10px;border-radius:22px}
-.sprog__track{position:relative;grid-column:1;grid-row:1;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+/* barra de progresso da apresentação do celular: só a barra verde */
+.sprog{position:absolute;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%);
+  width:min(420px, calc(100% - 48px));padding:4px;border-radius:999px}
+.sprog__track{position:relative;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .sprog__fill{position:absolute;inset:0;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);
-  background:linear-gradient(90deg, var(--c-transp), var(--c-up) 45%, #ffffff);box-shadow:0 0 12px rgba(94,230,160,.55)}
-.sprog__marks{grid-column:1;grid-row:1 / span 2;position:relative;list-style:none;margin:0;padding:0;height:100%;pointer-events:none}
-.sprog__marks li{position:absolute;top:0;transform:translateX(-50%)}
-.sprog__marks li:first-child{transform:none}
-.sprog__marks button{pointer-events:auto;display:grid;justify-items:center;gap:7px;background:none;border:0;padding:0;margin-top:-3px;color:var(--ink-3);cursor:pointer;font:500 11px/1 var(--f-body);letter-spacing:.02em;white-space:nowrap}
-.sprog__marks li:first-child button{justify-items:start}
-.sprog__marks button::before{content:"";width:12px;height:12px;border-radius:50%;background:#1a1a1d;border:2px solid rgba(255,255,255,.35);transition:background .3s, border-color .3s, transform .3s}
-.sprog__marks li:first-child button::before{margin-left:-3px}
-.sprog__marks button.on{color:var(--ink)}
-.sprog__marks button.on::before{background:#fff;border-color:#fff;transform:scale(1.15);box-shadow:0 0 10px rgba(255,255,255,.6)}
-.sprog__marks button.cur span{font-weight:700}
-.sprog__pct{grid-column:2;grid-row:1;font-size:12px;color:var(--ink-2);min-width:3.2em;text-align:right}
-.sprog__spacer{grid-column:1;grid-row:2;height:14px}
-@media (max-width:860px){
-  .sprog{padding:10px 14px 9px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
-  .sprog__marks button span{opacity:0;transition:opacity .3s}
-  .sprog__marks button.cur span{opacity:1}
-}
+  background:linear-gradient(90deg, var(--c-transp), var(--c-up));box-shadow:0 0 12px rgba(94,230,160,.6)}
+@media (max-width:860px){ .sprog{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)} }
 
 /* ---------- poupar (cofrinho 3D) ---------- */
 .save{position:relative;z-index:1;height:100vh;height:100svh;min-height:600px;overflow:hidden}
@@ -262,7 +245,10 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .save__stat .track i{display:block;height:100%;border-radius:inherit;background-color:var(--c);background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 70%);box-shadow:0 0 12px -2px var(--c);transition:width .25s}
 .save__stage{position:relative;height:100%;min-height:0}
 .save__stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.save__chip{position:absolute;left:50%;top:18%;transform:translate(-50%,0);padding:10px 16px;border-radius:999px;font-weight:800;font-size:18px;color:var(--c-up);opacity:0;pointer-events:none}
+.save__chip{position:absolute;left:50%;top:30%;margin:0;translate:-50% -100%;padding:10px 18px;border-radius:999px;font-weight:800;font-size:20px;color:var(--c-up);opacity:0;pointer-events:none;
+  border-color:rgba(94,230,160,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 0 24px rgba(94,230,160,.35), 0 10px 30px rgba(0,0,0,.35);text-shadow:0 0 12px rgba(94,230,160,.6);white-space:nowrap}
+.save__stat{transition:box-shadow .5s, border-color .5s}
+.save__stat.pulse{border-color:rgba(94,230,160,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(94,230,160,.25), 0 0 40px rgba(94,230,160,.28)}
 @media (max-width:860px){
   .save__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:12px}
   .save__text{gap:10px}
@@ -380,234 +366,36 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 
 <!-- Tela de carregamento -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Carregando Plazza">
-  <canvas class="loader__snow" id="snowSky" aria-hidden="true"></canvas>
   <div class="loader__inner">
     <img class="loader__peng" src="assets/pinguim.png" alt="" width="1100" height="854">
     <div class="loader__word" aria-hidden="true">PLAZZA</div>
-    <canvas class="loader__track" id="snowTrack" aria-hidden="true"></canvas>
+    <div class="loader__bar glass" aria-hidden="true"><i class="loader__fill" id="loaderFill"></i></div>
     <div class="loader__pct" id="loaderPct">0%</div>
   </div>
 </div>
 
 <script>
-/* Tela de carregamento: roda logo depois do próprio HTML, sem esperar as bibliotecas da página. */
+/* Tela de carregamento: só a barra. Roda logo depois do próprio HTML, sem esperar as bibliotecas da página. */
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fl = document.createElement('link'); fl.rel = 'stylesheet';
   fl.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap';
   document.head.appendChild(fl);
 
-  var loader = document.getElementById('loader'), pct = document.getElementById('loaderPct');
-  var track = document.getElementById('snowTrack'), sky = document.getElementById('snowSky');
-  var tctx = track.getContext('2d'), sctx = sky.getContext('2d');
-  var dpr = Math.min(2, window.devicePixelRatio || 1), TW = 0, TH = 0, SW = 0, SH = 0;
-  function sizeCanvases(){
-    var r = track.getBoundingClientRect(); TW = r.width || 380; TH = r.height || 200;
-    track.width = TW * dpr; track.height = TH * dpr; tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    SW = window.innerWidth; SH = window.innerHeight;
-    sky.width = SW * dpr; sky.height = SH * dpr; sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  sizeCanvases(); window.addEventListener('resize', sizeCanvases);
-
-  var flakes = [];
-  for (var f = 0; f < (reduce ? 0 : 90); f++) flakes.push({x: Math.random(), y: Math.random(), r: .7 + Math.random() * 1.9, s: .15 + Math.random() * .5, w: Math.random() * 6.28, a: .2 + Math.random() * .55});
-
-  // carregamento rápido: ~1,7 s; não espera imagens pesadas
-  var start = performance.now(), minTime = reduce ? 300 : 1700, ready = document.readyState !== 'loading', p = 0, pv = 0, done = false, last = start;
+  var loader = document.getElementById('loader'), pct = document.getElementById('loaderPct'), fill = document.getElementById('loaderFill');
+  var start = performance.now(), minTime = reduce ? 300 : 1600, ready = document.readyState !== 'loading', p = 0, done = false, last = start;
   document.addEventListener('DOMContentLoaded', function(){ ready = true; });
   setTimeout(function(){ ready = true; }, 3500);
 
-  var ballX = null, angle = 0, spin = 0, speed = 0, squash = 0, puffs = [], dust = [], frags = [], rings = [], breakStart = 0, BREAK_MS = 1500, popped = false;
-  var dashes = [[.25,.62],[1.08,.14],[1.5,.5],[2.25,.12],[2.75,.58],[3.6,.13],[4.05,.52],[4.85,.12],[5.3,.5],[6.0,.1]];
-  var wob = [Math.random() * 6.28, Math.random() * 6.28];
-
-  function radius(pr){ return 6 + TH * .25 * Math.pow(pr, .95); }
-  function baseY(x){ var t = x / TW; return TH * .8 - Math.sin(t * Math.PI) * TH * .045 + Math.sin(t * 19) * 1.2; }
-  // o chão afunda um pouco onde a bola encosta
-  function groundY(x, bx, r){ var d = (x - bx) / (r * 1.1); return baseY(x) + (bx == null ? 0 : Math.exp(-d * d) * r * .1); }
-  function ground(bx, r){
-    var x0 = TW * .02, x1 = TW * .98, n = 70, i, t, x, th;
-    tctx.beginPath();
-    for (i = 0; i <= n; i++){ t = i / n; x = x0 + (x1 - x0) * t; tctx.lineTo(x, groundY(x, bx, r) - Math.sin(t * Math.PI) * 2.4); }
-    for (i = n; i >= 0; i--){ t = i / n; x = x0 + (x1 - x0) * t;
-      th = Math.sin(t * Math.PI) * 2.4 + (bx != null && x < bx ? Math.min(1, (bx - x) / (r * 3)) * Math.max(0, 1 - (bx - x) / (TW * .5)) * r * .09 : 0); // rastro compactado atrás da bola
-      tctx.lineTo(x, groundY(x, bx, r) + th); }
-    tctx.closePath(); tctx.fillStyle = '#fff'; tctx.fill();
-  }
-  function wobR(th, rot){ return 1 + .032 * Math.sin(3 * (th - rot) + wob[0]) + .022 * Math.sin(5 * (th - rot) + wob[1]); }
-
-  function drawSky(dt){
-    sctx.clearRect(0, 0, SW, SH); sctx.fillStyle = '#fff';
-    for (var i = 0; i < flakes.length; i++){
-      var k = flakes[i];
-      k.y += k.s * dt * .00009 * (SH / 8); k.w += dt * .0012;
-      if (k.y > 1.02){ k.y = -.02; k.x = Math.random(); }
-      sctx.globalAlpha = k.a; sctx.beginPath(); sctx.arc(k.x * SW + Math.sin(k.w) * 14, k.y * SH, k.r, 0, 6.283); sctx.fill();
-    }
-    sctx.globalAlpha = 1;
-  }
-
-  function drawBall(x, gy, r, rot, sx, sy){
-    var lw = Math.max(2.2, r * .11);
-    tctx.save(); tctx.translate(x, gy); tctx.scale(sx, sy); tctx.translate(0, -r);
-    tctx.beginPath();
-    for (var i = 0; i <= 64; i++){ var th = i / 64 * 6.283, rr = r * wobR(th, rot); tctx.lineTo(Math.cos(th) * rr, Math.sin(th) * rr); }
-    tctx.closePath(); tctx.fillStyle = '#050506'; tctx.fill();
-    tctx.strokeStyle = '#fff'; tctx.lineWidth = lw; tctx.lineJoin = 'round'; tctx.stroke();
-    if (r > 7){
-      tctx.lineCap = 'round'; tctx.lineWidth = Math.max(1.6, r * .075);
-      for (var d = 0; d < dashes.length; d++){ var a = dashes[d][0] + rot; tctx.beginPath(); tctx.arc(0, 0, r * .74, a, a + dashes[d][1]); tctx.stroke(); }
-    }
-    tctx.restore();
-  }
-
-  // nuvem de neve: bolhas brancas com borda escura (lê como volume, no traço da logo)
-  function blob(x, y, r, a){
-    tctx.globalAlpha = a;
-    tctx.beginPath(); tctx.arc(x, y, r, 0, 6.283);
-    tctx.fillStyle = '#fff'; tctx.fill();
-    tctx.lineWidth = Math.max(1.4, r * .22); tctx.strokeStyle = '#050506'; tctx.stroke();
-  }
-  var travel = 0;
-  function spawnSpray(x, gy, r, dx){
-    travel += dx;
-    var every = Math.max(2.4, r * .2);          // uma lufada a cada trecho percorrido
-    while (travel > every){
-      travel -= every;
-      var n = 2 + (Math.random() < .5 ? 1 : 0);
-      for (var i = 0; i < n; i++){
-        var sz = Math.max(2.4, r * (.1 + Math.random() * .13));
-        puffs.push({x: x - r * (.55 + Math.random() * .35), y: gy - sz * .5, vx: -(.5 + Math.random() * 1.6), vy: -(1.4 + Math.random() * 2.2) * (.6 + r / 60),
-                    r: sz, gr: .006, life: 1, decay: 1 / (520 + Math.random() * 320)});
-      }
-      dust.push({x: x - r * .7, y: gy - 2, vx: -(.3 + Math.random()), vy: -(.6 + Math.random() * 1.5), r: .8 + Math.random() * 1.4, life: 1});
-      if (Math.random() < .35) puffs.push({x: x + r * .9, y: gy - 1, vx: .4 + Math.random() * .6, vy: -(.3 + Math.random() * .5), r: Math.max(2, r * .07), gr: 0, life: .8, decay: 1 / 380});
-    }
-  }
-
-  function step(dt){
-    var g = dt / 16, i;
-    for (i = dust.length - 1; i >= 0; i--){ var d = dust[i]; d.x += d.vx * g; d.y += d.vy * g; d.vy += .09 * g; d.life -= dt / 700;
-      if (d.life <= 0){ dust.splice(i, 1); continue; } tctx.globalAlpha = d.life; tctx.fillStyle = '#fff'; tctx.beginPath(); tctx.arc(d.x, d.y, d.r, 0, 6.283); tctx.fill(); }
-    // bolhas: as mais velhas por baixo
-    for (i = puffs.length - 1; i >= 0; i--){ var q = puffs[i]; q.x += q.vx * g; q.y += q.vy * g; q.vy += .11 * g; q.vx *= Math.pow(.985, g); q.r += q.gr * g * q.r; q.life -= dt * q.decay;
-      var floor = baseY(q.x) - q.r * .4; if (q.y > floor){ q.y = floor; q.vy *= -.25; q.vx *= .7; }
-      if (q.life <= 0){ puffs.splice(i, 1); } }
-    for (i = 0; i < puffs.length; i++){ var b = puffs[i], k2 = Math.min(1, b.life * 2.2); blob(b.x, b.y, b.r * (.25 + .75 * k2), 1); } // encolhe em vez de ficar cinza
-    tctx.strokeStyle = '#fff'; tctx.lineCap = 'round';
-    for (i = frags.length - 1; i >= 0; i--){ var fr = frags[i]; fr.x += fr.vx * g; fr.y += fr.vy * g; fr.vy += .17 * g; fr.rot += fr.vr * g; fr.life -= dt / 800;
-      if (fr.life <= 0){ frags.splice(i, 1); continue; }
-      tctx.globalAlpha = Math.min(1, fr.life * 1.6); tctx.lineWidth = fr.w; tctx.strokeStyle = '#fff';
-      tctx.beginPath(); tctx.arc(fr.x, fr.y, fr.r, fr.a + fr.rot, fr.a + fr.rot + fr.len); tctx.stroke(); }
-    for (i = rings.length - 1; i >= 0; i--){ var rg = rings[i]; rg.r += rg.v * g; rg.v *= .93; rg.life -= dt / 700;
-      if (rg.life <= 0){ rings.splice(i, 1); continue; }
-      tctx.globalAlpha = rg.life * .8; tctx.lineWidth = rg.w; tctx.strokeStyle = '#fff'; tctx.beginPath(); tctx.arc(rg.x, rg.y, rg.r, 0, 6.283); tctx.stroke(); }
-    tctx.globalAlpha = 1;
-  }
-
-  /* ---------- explosão: desenhada na tela inteira (não fica presa na faixa do chão) ---------- */
-  var boom = {cloud: [], mound: [], chunks: [], arcs: [], dust: [], rings: [], flash: null, shake: 0, t0: 0};
-  function rnd(a, b){ return a + Math.random() * (b - a); }
-  function pop(x, cy, r){
-    var rc = track.getBoundingClientRect(), X = rc.left + x, Y = rc.top + cy, s = Math.max(.9, r / 40) * Math.max(1, Math.min(1.5, SW / 900)), lw = Math.max(2.2, r * .11);
-    boom.groundY = rc.top + baseY(x) ; boom.t0 = performance.now(); boom.shake = r * .22;
-    boom.flash = {x: X, y: Y, r: r * 1.1, life: 1};
-    boom.rings.push({x: X, y: Y, r: r * .9, v: 16 * s, w: lw * 1.6, life: 1, decay: 1 / 420},
-                    {x: X, y: Y, r: r * .6, v: 9 * s, w: lw * .8, life: 1, decay: 1 / 650});
-    for (var i = 0; i < 22; i++) boom.cloud.push({x: X + rnd(-r * .6, r * .6), y: Y + rnd(-r * .4, r * .5), vx: rnd(-1.6, 1.6) * s, vy: rnd(-2.2, -.4) * s,
-      r: r * rnd(.35, .7), gr: rnd(.005, .011), life: 1, decay: 1 / rnd(850, 1300)});
-    for (var m = 0; m < 10; m++) boom.mound.push({x: X + rnd(-r * 1.5, r * 1.5), y: boom.groundY - rnd(0, r * .25), vx: rnd(-.8, .8) * s, vy: rnd(-.6, 0),
-      r: r * rnd(.16, .34), gr: 0, life: 1, decay: 1 / rnd(1100, 1500)});
-    for (var c = 0; c < 56; c++){ var an = rnd(-Math.PI * 1.08, .08), sp = rnd(4, 14) * s;
-      boom.chunks.push({x: X + Math.cos(an) * r * .4, y: Y + Math.sin(an) * r * .4, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp - rnd(1, 3) * s,
-        r: r * rnd(.08, .32) * Math.min(1.3, s), gr: 0, life: 1, decay: 1 / rnd(800, 1400)}); }
-    for (var a = 0; a < 12; a++){ var b = a / 12 * 6.283, v = rnd(5, 10) * s;
-      boom.arcs.push({x: X, y: Y, r: r * rnd(.85, 1.05), a: b, len: rnd(.35, .6), rot: 0, vr: rnd(-.15, .15), vx: Math.cos(b) * v, vy: Math.sin(b) * v - 3 * s, w: lw, life: 1}); }
-    for (var d = 0; d < dashes.length; d++){ var b2 = dashes[d][0] + angle, v2 = rnd(4, 8) * s;
-      boom.arcs.push({x: X, y: Y, r: r * .74, a: b2, len: dashes[d][1], rot: 0, vr: rnd(-.2, .2), vx: Math.cos(b2) * v2, vy: Math.sin(b2) * v2 - 2.5 * s, w: Math.max(1.6, r * .075), life: 1}); }
-    for (var q = 0; q < 110; q++){ var an2 = rnd(0, 6.283), sp2 = rnd(3, 16) * s;
-      boom.dust.push({x: X, y: Y, vx: Math.cos(an2) * sp2, vy: Math.sin(an2) * sp2 - 2 * s, r: rnd(.8, 2.6), life: 1, decay: 1 / rnd(500, 1100)}); }
-  }
-  function blobS(b, a){
-    var k = Math.min(1, b.life * 2.2), rr = b.r * (.25 + .75 * k);
-    sctx.globalAlpha = a; sctx.beginPath(); sctx.arc(b.x, b.y, rr, 0, 6.283);
-    sctx.fillStyle = '#fff'; sctx.fill(); sctx.lineWidth = Math.max(1.5, rr * .2); sctx.strokeStyle = '#050506'; sctx.stroke();
-  }
-  function moveList(list, dt, grav, bounce){
-    var g = dt / 16;
-    for (var i = list.length - 1; i >= 0; i--){
-      var b = list[i]; b.x += b.vx * g; b.y += b.vy * g; b.vy += grav * g; b.vx *= Math.pow(.985, g); if (b.gr) b.r += b.gr * g * b.r;
-      b.life -= dt * (b.decay || 1 / 900);
-      if (bounce && b.y > boom.groundY - b.r * .5 && b.vy > 0){ b.y = boom.groundY - b.r * .5; b.vy *= -.32; b.vx *= .72; }
-      if (b.life <= 0) list.splice(i, 1);
-    }
-  }
-  function drawBoom(dt){
-    if (!boom.t0) return;
-    var g = dt / 16;
-    moveList(boom.cloud, dt, -.01, false); moveList(boom.mound, dt, .05, true); moveList(boom.chunks, dt, .34, true); moveList(boom.dust, dt, .22, false);
-    boom.cloud.forEach(function(b){ blobS(b, 1); });
-    boom.mound.forEach(function(b){ blobS(b, 1); });
-    boom.chunks.forEach(function(b){ blobS(b, 1); });
-    sctx.strokeStyle = '#fff'; sctx.lineCap = 'round';
-    for (var i = boom.arcs.length - 1; i >= 0; i--){ var f = boom.arcs[i]; f.x += f.vx * g; f.y += f.vy * g; f.vy += .3 * g; f.vx *= Math.pow(.99, g); f.rot += f.vr * g; f.life -= dt / 950;
-      if (f.life <= 0){ boom.arcs.splice(i, 1); continue; }
-      sctx.globalAlpha = Math.min(1, f.life * 1.8); sctx.lineWidth = f.w; sctx.strokeStyle = '#fff';
-      sctx.beginPath(); sctx.arc(f.x, f.y, f.r, f.a + f.rot, f.a + f.rot + f.len); sctx.stroke(); }
-    sctx.fillStyle = '#fff';
-    boom.dust.forEach(function(d){ sctx.globalAlpha = Math.max(0, d.life); sctx.beginPath(); sctx.arc(d.x, d.y, d.r, 0, 6.283); sctx.fill(); });
-    for (var j = boom.rings.length - 1; j >= 0; j--){ var rg = boom.rings[j]; rg.r += rg.v * g; rg.v *= Math.pow(.9, g); rg.life -= dt * rg.decay;
-      if (rg.life <= 0){ boom.rings.splice(j, 1); continue; }
-      sctx.globalAlpha = rg.life; sctx.lineWidth = rg.w * (.4 + .6 * rg.life); sctx.strokeStyle = '#fff';
-      sctx.beginPath(); sctx.arc(rg.x, rg.y, rg.r, 0, 6.283); sctx.stroke(); }
-    if (boom.flash){ var fl2 = boom.flash; fl2.life -= dt / 200; fl2.r += 6 * g;
-      if (fl2.life <= 0) boom.flash = null;
-      else { sctx.globalAlpha = fl2.life; sctx.fillStyle = '#fff'; sctx.beginPath(); sctx.arc(fl2.x, fl2.y, fl2.r, 0, 6.283); sctx.fill(); } }
-    sctx.globalAlpha = 1;
-  }
-
   function tick(now){
-    var dt = Math.max(0, Math.min(48, now - last)), g = dt / 16; last = now;
+    var g = Math.max(0, Math.min(48, now - last)) / 16; last = now;
     var t = Math.max(0, Math.min(1, (now - start) / minTime));
     var target = ready ? t : Math.min(t, .9);
-    // mola amortecida (sem trancos, chega rápido)
-    pv += (target - p) * .02 * g; pv *= Math.pow(.78, g); p += pv;
-    if (p > 1) p = 1; if (p < 0) p = 0;
-    if (ready && t >= 1 && 1 - p < .006){ p = 1; pv = 0; }
+    p += (target - p) * (1 - Math.pow(.86, g));          // aproxima suave, sem trancos
+    if (ready && t >= 1 && 1 - p < .004) p = 1;
+    fill.style.transform = 'scaleX(' + p.toFixed(4) + ')';
     pct.textContent = Math.round(p * 100) + '%';
-    var sh = 0, shx = 0, shy = 0;
-    if (boom.t0){ sh = boom.shake * Math.max(0, 1 - (now - boom.t0) / 380); shx = (Math.random() - .5) * sh; shy = (Math.random() - .5) * sh; }
-    sctx.setTransform(dpr, 0, 0, dpr, shx * dpr, shy * dpr);
-    drawSky(dt);
-    tctx.setTransform(dpr, 0, 0, dpr, shx * dpr, shy * dpr);
-    tctx.clearRect(-20, -20, TW + 40, TH + 40);
-
-    var r = radius(p), tx = TW * .1 + TW * .62 * p;
-    if (ballX === null) ballX = tx;
-    var dx = tx - ballX; ballX = tx;
-    speed += (dx / Math.max(1, g) - speed) * .2;
-    angle += dx / r;                           // giro real pela distância percorrida
-    squash += ((Math.min(.08, speed * .03)) - squash) * .2; // achata um pouco com a velocidade
-    var gy = groundY(ballX, ballX, r);
-
-    if (p < 1){
-      ground(ballX, r);
-      if (dx > 0 && !reduce) spawnSpray(ballX, gy, r, dx);
-      step(dt);
-      drawBall(ballX, gy + r * .06, r, angle, 1 + squash, 1 - squash);
-    } else {
-      if (!breakStart) breakStart = now;
-      var k = Math.min(1, (now - breakStart) / BREAK_MS);
-      ground(popped ? null : ballX, r);
-      if (k < .1){ var e = Math.sin(k / .1 * Math.PI / 2); drawBall(ballX, gy + r * .06, r, angle, 1 + .14 * e, 1 - .18 * e); }        // amassa
-      else if (k < .17){ var e2 = (k - .1) / .07, sw = 1 + .2 * e2 * e2, jit = (Math.random() - .5) * r * .06 * e2;                     // incha e treme
-        drawBall(ballX + jit, gy + r * .06, r * sw, angle, 1, 1); }
-      else if (!popped){ popped = true; pop(ballX, gy - r, r); }
-      step(dt);
-      drawBoom(dt);
-      if (k > .6) finish();
-    }
-    if (!done || now - breakStart < BREAK_MS + 900) requestAnimationFrame(tick);
+    if (p < 1) requestAnimationFrame(tick); else setTimeout(finish, 180);
   }
   function finish(){
     if (done) return; done = true;
@@ -757,17 +545,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       </div>
     </div>
   </div>
-  <nav class="sprog glass" id="sprog" aria-label="Progresso da apresentação" hidden>
+  <div class="sprog glass" id="sprog" role="progressbar" aria-label="Progresso da apresentação" aria-valuemin="0" aria-valuemax="100" hidden>
     <div class="sprog__track"><i class="sprog__fill" id="sprogFill"></i></div>
-    <ol class="sprog__marks">
-      <li><button type="button" data-at="0"><span>Início</span></button></li>
-      <li><button type="button" data-at=".06"><span>Visão geral</span></button></li>
-      <li><button type="button" data-at=".3"><span>Avisos</span></button></li>
-      <li><button type="button" data-at=".56"><span>Gráficos</span></button></li>
-      <li><button type="button" data-at=".8"><span>Metas</span></button></li>
-    </ol>
-    <span class="sprog__pct mono" id="sprogPct">0%</span>
-  </nav>
+  </div>
 </section>
 
 <main>
@@ -1015,28 +795,10 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       }
     });
     // barra de progresso: segue a animação (já suavizada), não o scroll bruto
-    var sprog = document.getElementById('sprog'), sFill = document.getElementById('sprogFill'), sPct = document.getElementById('sprogPct');
-    var sBtns = Array.prototype.slice.call(sprog.querySelectorAll('button')), sAt = sBtns.map(function(b){ return parseFloat(b.dataset.at); });
+    var sprog = document.getElementById('sprog'), setFill = gsap.quickSetter(document.getElementById('sprogFill'), 'scaleX');
     sprog.hidden = false;
-    // marcos espaçados por igual; o preenchimento é mapeado por trechos para encostar em cada marco quando a etapa muda
-    var knots = sAt.concat([1]), pos = sAt.map(function(_, i){ return i / sAt.length; }).concat([1]);
-    function vis(pr){ for (var j = 0; j < knots.length - 1; j++){ if (pr <= knots[j + 1]) return pos[j] + (pos[j + 1] - pos[j]) * (pr - knots[j]) / (knots[j + 1] - knots[j]); } return 1; }
-    sprog.querySelectorAll('li').forEach(function(li, i){ li.style.left = (pos[i] * 100) + '%'; });
-    sprog.insertAdjacentHTML('beforeend', '<span class="sprog__spacer"></span>');
-    var setFill = gsap.quickSetter(sFill, 'scaleX');
-    tl.eventCallback('onUpdate', function(){
-      var pr = tl.progress(), cur = 0;
-      setFill(vis(pr)); sPct.textContent = Math.round(pr * 100) + '%';
-      sAt.forEach(function(a, i){ if (pr >= a - .001) cur = i; });
-      sBtns.forEach(function(b, i){ b.classList.toggle('on', pr >= sAt[i] - .001); b.classList.toggle('cur', i === cur); });
-    });
+    tl.eventCallback('onUpdate', function(){ var pr = tl.progress(); setFill(pr); sprog.setAttribute('aria-valuenow', Math.round(pr * 100)); });
     tl.eventCallback('onUpdate')();
-    sBtns.forEach(function(b, i){
-      b.addEventListener('click', function(){
-        var st = tl.scrollTrigger, y = st.start + (st.end - st.start) * (sAt[i] + (i ? .02 : 0));
-        if (typeof lenis !== 'undefined' && lenis) lenis.scrollTo(y, {duration: 1.6}); else window.scrollTo({top: y, behavior: 'smooth'});
-      });
-    });
 
     tl.to(phone, {rotateY: 0, rotateX: 0, rotateZ: 0, scale: 1.03, duration: 3, ease: 'power2.inOut'}, 0)
       .to(notes, {opacity: 1, y: 0, scale: 1, duration: 1.1, stagger: .7, ease: 'back.out(1.3)'}, 2.6)
@@ -1284,7 +1046,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   /* ---------- poupar: cofrinho e moeda em 3D (Three.js), animados pelo scroll ---------- */
   (function(){
     var canvas = document.getElementById('pigCanvas'), stage = canvas.parentElement;
-    var chip = document.getElementById('saveChip'), valEl = document.getElementById('saveVal'), bar = document.getElementById('saveBar');
+    var chip = document.getElementById('saveChip'), valEl = document.getElementById('saveVal'), bar = document.getElementById('saveBar'), card = document.querySelector('.save__stat');
     if (typeof THREE === 'undefined'){ canvas.hidden = true; return; }
     var renderer;
     try { renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true, alpha: true}); } catch (e){ canvas.hidden = true; return; }
@@ -1296,59 +1058,71 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     var camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
     camera.position.set(0, 1.5, 8.6); camera.lookAt(0, .45, 0);
 
-    // ambiente de reflexo: painéis claros ao redor (dá brilho de cerâmica e de metal)
-    var envScene = new THREE.Scene();
-    var panel = new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide});
+    // ambiente de reflexo suave (painéis claros) para cerâmica e metal
+    var envScene = new THREE.Scene(), panel = new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide});
     [[0, 6, 0, -Math.PI / 2, 0, 10, 10], [6, 2, 2, 0, -Math.PI / 2, 4, 6], [-6, 1, -2, 0, Math.PI / 2, 3, 5], [0, 2, 7, 0, Math.PI, 6, 3]].forEach(function(a){
       var m = new THREE.Mesh(new THREE.PlaneGeometry(a[5], a[6]), panel); m.position.set(a[0], a[1], a[2]); m.rotation.set(a[3], a[4], 0); envScene.add(m);
     });
     var pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(envScene, .04).texture;
-
     scene.add(new THREE.AmbientLight(0xffffff, .25));
-    var key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(3, 5, 4); scene.add(key);
+    var key = new THREE.DirectionalLight(0xffffff, 1.05); key.position.set(3, 5, 4); scene.add(key);
     var rim = new THREE.DirectionalLight(0xbfd8ff, .7); rim.position.set(-4, 2, -3); scene.add(rim);
 
-    function canvasTex(w, h, draw){ var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
     var peng = new Image(); peng.src = 'assets/pinguim.png';
+    function texFrom(c){ var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t; }
 
-    /* ---- cofrinho ---- */
+    /* ---- cofrinho: peças lisas (perfis torneados e cantos arredondados) ---- */
+    var BASE = '#f2f2f4';
     var pig = new THREE.Group(), body = new THREE.Group(); pig.add(body); scene.add(pig);
-    var ceramic = new THREE.MeshPhysicalMaterial({color: 0xf2f2f4, roughness: .3, clearcoat: .9, clearcoatRoughness: .18, envMapIntensity: .9});
-    var dark = new THREE.MeshPhysicalMaterial({color: 0x111114, roughness: .2, clearcoat: 1});
-    var bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), ceramic); body.add(bodyMesh);
-    body.scale.set(1.2, 1, 1.02);
-    // pinguim estampado na lateral (um pedaço de esfera por cima do corpo)
-    var decalTex = canvasTex(512, 400, function(){});
-    var decal = new THREE.Mesh(new THREE.SphereGeometry(1.004, 48, 32, Math.PI / 2 - .5, 1.0, Math.PI / 2 - .5, .82),
-      new THREE.MeshPhysicalMaterial({map: decalTex, transparent: true, roughness: .35, clearcoat: .9, depthWrite: false}));
-    body.add(decal);
-    // fenda no topo (ao longo do corpo)
+    var ceramic = new THREE.MeshPhysicalMaterial({color: BASE, roughness: .26, clearcoat: 1, clearcoatRoughness: .14, envMapIntensity: .9});
+    var dark = new THREE.MeshPhysicalMaterial({color: 0x101013, roughness: .22, clearcoat: 1});
+    // pele do corpo: pinguim e sorriso pintados na própria textura (sem peça colada por cima)
+    var skinC = document.createElement('canvas'); skinC.width = 2048; skinC.height = 1024;
+    var skinTex = texFrom(skinC);
+    function paintSkin(){
+      var g = skinC.getContext('2d'); g.fillStyle = BASE; g.fillRect(0, 0, 2048, 1024);
+      g.strokeStyle = '#34343a'; g.lineCap = 'round'; g.lineWidth = 9;
+      [[800, 1], [1248, -1]].forEach(function(sm){ g.beginPath(); g.arc(sm[0], 520, 70, .35 * Math.PI, .65 * Math.PI); g.stroke(); });   // sorrisos dos dois lados
+      if (peng.complete && peng.naturalWidth){
+        var w = 230, h = w * peng.naturalHeight / peng.naturalWidth, x = 512 - w / 2, y = 485 - h / 2;
+        var t = document.createElement('canvas'); t.width = 2048; t.height = 1024; var tg = t.getContext('2d');
+        tg.drawImage(peng, x, y, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#2c2c31'; tg.fillRect(0, 0, 2048, 1024);
+        g.drawImage(t, 0, 0);
+      }
+      skinTex.needsUpdate = true;
+    }
+    paintSkin();
+    var bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshPhysicalMaterial({map: skinTex, roughness: .26, clearcoat: 1, clearcoatRoughness: .14, envMapIntensity: .9}));
+    body.add(bodyMesh); body.scale.set(1.2, 1, 1.02);
+    function onBody(phi, th, out){ return new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * 1.2 * out, Math.cos(th) * out, Math.sin(phi) * Math.sin(th) * 1.02 * out); }
+    // fenda arredondada no topo
     var slotY = .985;
-    var slot = new THREE.Mesh(new THREE.BoxGeometry(.66, .06, .1), dark); slot.position.set(0, slotY, 0); body.add(slot);
-    // focinho e narinas
-    var snout = new THREE.Mesh(new THREE.CylinderGeometry(.4, .44, .46, 48), ceramic); snout.rotation.z = Math.PI / 2; snout.position.set(1.3, -.06, 0); pig.add(snout);
-    var cap = new THREE.Mesh(new THREE.CircleGeometry(.4, 48), ceramic); cap.rotation.y = Math.PI / 2; cap.position.set(1.531, -.06, 0); pig.add(cap);
-    var rimS = new THREE.Mesh(new THREE.TorusGeometry(.4, .03, 12, 48), ceramic); rimS.rotation.y = Math.PI / 2; rimS.position.set(1.52, -.06, 0); pig.add(rimS);
-    [-.12, .12].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.055, 16, 12), dark); n.scale.set(.4, 1.2, .8); n.position.set(1.53, -.06, z); pig.add(n); });
-    // olhos
-    [-1, 1].forEach(function(s){ var e = new THREE.Mesh(new THREE.SphereGeometry(.072, 24, 16), dark); e.position.set(.96, .34, .46 * s); pig.add(e); });
-    // orelhas dobradas
-    [-1, 1].forEach(function(s){
-      var ear = new THREE.Mesh(new THREE.ConeGeometry(.24, .34, 4, 1), ceramic);
-      ear.scale.set(1, 1, .3); ear.position.set(.58, .92, .44 * s); ear.rotation.set(.3 * s, Math.PI / 4, -.85); pig.add(ear);
-    });
-    // patinhas
-    [[.6, .5], [.6, -.5], [-.6, .5], [-.6, -.5]].forEach(function(p){
-      var leg = new THREE.Mesh(new THREE.CylinderGeometry(.21, .24, .42, 32), ceramic); leg.position.set(p[0], -.86, p[1]); pig.add(leg);
-      var foot = new THREE.Mesh(new THREE.SphereGeometry(.24, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), ceramic); foot.scale.set(1, .35, 1); foot.position.set(p[0], -1.07, p[1]); foot.rotation.x = Math.PI; pig.add(foot);
-    });
+    var rr = new THREE.Shape(), sw = .7, sh = .12, r0 = .06;
+    rr.moveTo(-sw / 2 + r0, -sh / 2); rr.lineTo(sw / 2 - r0, -sh / 2); rr.absarc(sw / 2 - r0, 0, r0, -Math.PI / 2, Math.PI / 2); rr.lineTo(-sw / 2 + r0, sh / 2); rr.absarc(-sw / 2 + r0, 0, r0, Math.PI / 2, Math.PI * 1.5);
+    var slot = new THREE.Mesh(new THREE.ExtrudeGeometry(rr, {depth: .05, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 4, curveSegments: 24}), dark);
+    slot.rotation.x = -Math.PI / 2; slot.position.set(0, slotY - .03, 0); body.add(slot);
+    // focinho torneado (frente arredondada)
+    var snoutProf = [[.45, 0], [.44, .28], [.43, .35], [.405, .405], [.36, .44], [.26, .462], [.12, .47], [0, .471]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
+    var snout = new THREE.Mesh(new THREE.LatheGeometry(snoutProf, 96), ceramic); snout.rotation.z = -Math.PI / 2; snout.position.set(1.06, -.06, 0); pig.add(snout);
+    [-.13, .13].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), dark); n.scale.set(.35, 1.25, .75); n.position.set(1.525, -.06, z); pig.add(n); });
+    // olhos sobre a superfície do corpo
+    [1, -1].forEach(function(s){ var e = new THREE.Mesh(new THREE.SphereGeometry(.075, 32, 24), dark); e.position.copy(onBody(s > 0 ? Math.PI * .83 : Math.PI * 1.17, Math.PI * .37, 1.005)); pig.add(e); });
+    // orelhas em aba dobrada, com bordas arredondadas
+    var earS = new THREE.Shape(); earS.moveTo(-.2, 0); earS.quadraticCurveTo(-.06, .22, 0, .36); earS.quadraticCurveTo(.06, .22, .2, 0); earS.quadraticCurveTo(0, -.04, -.2, 0);
+    var earG = new THREE.ExtrudeGeometry(earS, {depth: .04, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 8, curveSegments: 24});
+    earG.translate(0, 0, -.02);
+    [1, -1].forEach(function(s){ var ear = new THREE.Mesh(earG, ceramic); ear.position.copy(onBody(s > 0 ? Math.PI * .7 : Math.PI * 1.3, Math.PI * .2, .96)); ear.rotation.set(0, s > 0 ? -.55 : .55, -.55); pig.add(ear); });
+    // patinhas torneadas com base arredondada
+    var legProf = [[0, -.25], [.15, -.25], [.21, -.235], [.24, -.2], [.25, -.14], [.245, .05], [.22, .3]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
+    var legG = new THREE.LatheGeometry(legProf, 64);
+    [[.62, .5], [.62, -.5], [-.62, .5], [-.62, -.5]].forEach(function(p){ var leg = new THREE.Mesh(legG, ceramic); leg.position.set(p[0], -.84, p[1]); pig.add(leg); });
     // rabinho enrolado
-    var tail = new THREE.Mesh(new THREE.TorusGeometry(.1, .035, 12, 32, Math.PI * 1.6), ceramic); tail.position.set(-1.24, .18, 0); tail.rotation.y = Math.PI / 2; pig.add(tail);
+    var tail = new THREE.Mesh(new THREE.TorusGeometry(.1, .036, 24, 64, Math.PI * 1.6), ceramic); tail.position.set(-1.23, .18, 0); tail.rotation.y = Math.PI / 2; pig.add(tail);
     // sombra no chão
-    var shadowTex = canvasTex(256, 256, function(g, w, h){ var gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false}));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.15; scene.add(shadow);
+    var shC = document.createElement('canvas'); shC.width = shC.height = 256; (function(g){ var gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); })(shC.getContext('2d'));
+    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshBasicMaterial({map: texFrom(shC), transparent: true, depthWrite: false}));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.1; scene.add(shadow);
 
     /* ---- moeda ---- */
     var coinR = .36, coinT = .07;
@@ -1368,77 +1142,89 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
         g.font = '600 ' + (R * .09) + 'px Manrope, Arial, sans-serif'; g.fillText('2026', cx, cy - R * .6);
       }
     }
-    var frontTex = canvasTex(512, 512, function(g, w, h){ face(g, w, h, 'front'); });
-    var backCanvas = document.createElement('canvas'); backCanvas.width = backCanvas.height = 512;
-    var backTex = new THREE.CanvasTexture(backCanvas); backTex.encoding = THREE.sRGBEncoding; backTex.anisotropy = 4;
+    var frontC = document.createElement('canvas'); frontC.width = frontC.height = 512; face(frontC.getContext('2d'), 512, 512, 'front'); var frontTex = texFrom(frontC);
+    var backC = document.createElement('canvas'); backC.width = backC.height = 512; var backTex = texFrom(backC);
     function drawBack(){
-      var g = backCanvas.getContext('2d'), w = 512, h = 512; face(g, w, h, 'back');
+      var g = backC.getContext('2d'), w = 512, h = 512; face(g, w, h, 'back');
       if (peng.complete && peng.naturalWidth){
         var pw = w * .56, ph = pw * peng.naturalHeight / peng.naturalWidth, px = (w - pw) / 2, py = (h - ph) / 2 + 6;
-        // relevo: sombra escura deslocada + luz clara, depois o desenho em cinza
         var tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; var t = tmp.getContext('2d');
         function tinted(col, dx, dy){ t.clearRect(0, 0, w, h); t.globalCompositeOperation = 'source-over'; t.drawImage(peng, px + dx, py + dy, pw, ph); t.globalCompositeOperation = 'source-in'; t.fillStyle = col; t.fillRect(0, 0, w, h); g.drawImage(tmp, 0, 0); }
         tinted('rgba(70,72,78,.55)', 3, 4); tinted('rgba(255,255,255,.8)', -2, -2); tinted('#7d8088', 0, 0);
-        // decalque do cofrinho também
-        var dg = decalTex.image.getContext('2d'), dw = decalTex.image.width, dh = decalTex.image.height;
-        dg.clearRect(0, 0, dw, dh);
-        var qw = dw * .62, qh = qw * peng.naturalHeight / peng.naturalWidth;
-        dg.drawImage(peng, (dw - qw) / 2, (dh - qh) / 2, qw, qh);
-        dg.globalCompositeOperation = 'source-in'; dg.fillStyle = '#2c2c31'; dg.fillRect(0, 0, dw, dh); dg.globalCompositeOperation = 'source-over';
-        decalTex.needsUpdate = true;
       }
-      backTex.needsUpdate = true; render();
+      backTex.needsUpdate = true;
     }
-    drawBack(); peng.addEventListener('load', drawBack);
-    var edgeTex = canvasTex(1024, 32, function(g, w, h){ for (var x = 0; x < w; x += 4){ g.fillStyle = (x / 4) % 2 ? '#c9cbd1' : '#8f9299'; g.fillRect(x, 0, 4, h); } });
-    edgeTex.wrapS = THREE.RepeatWrapping;
-    var clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -slotY);   // some ao passar da fenda
-    var metal = function(map, bump){ return new THREE.MeshStandardMaterial({map: map, bumpMap: bump || null, bumpScale: .012, metalness: .85, roughness: .3, clippingPlanes: [clip]}); };
-    var coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(coinR, coinR, coinT, 72), [metal(edgeTex), metal(backTex, backTex), metal(frontTex, frontTex)]);
-    coinMesh.rotation.x = Math.PI / 2;           // tampa de cima (verso com o pinguim) olha para a câmera
+    drawBack();
+    peng.addEventListener('load', function(){ drawBack(); paintSkin(); render(); });
+    var edgeC = document.createElement('canvas'); edgeC.width = 1024; edgeC.height = 32; (function(g){ for (var x = 0; x < 1024; x += 4){ g.fillStyle = (x / 4) % 2 ? '#c9cbd1' : '#8f9299'; g.fillRect(x, 0, 4, 32); } })(edgeC.getContext('2d'));
+    var edgeTex = texFrom(edgeC); edgeTex.wrapS = THREE.RepeatWrapping;
+    var clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -slotY);
+    function metal(map, bump){ return new THREE.MeshStandardMaterial({map: map, bumpMap: bump || null, bumpScale: .012, metalness: .85, roughness: .3, clippingPlanes: [clip]}); }
+    var coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(coinR, coinR, coinT, 96), [metal(edgeTex), metal(backTex, backTex), metal(frontTex, frontTex)]);
+    coinMesh.rotation.x = Math.PI / 2;
     var coin = new THREE.Group(); coin.add(coinMesh); scene.add(coin);
 
-    /* ---- tamanho e render ---- */
+    /* ---- tamanho, render e posição do "+R$ 5" sobre a fenda ---- */
+    var proj = new THREE.Vector3();
     function resize(){
       var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
       renderer.setSize(w, h, false); camera.aspect = w / h;
-      // enquadra o cofrinho inteiro em qualquer proporção
       var asp = w / h; camera.position.z = asp < .9 ? 8.6 * Math.min(1.25, (.9 / asp) * .8) : (asp > 1.1 && w < 700 ? 7.2 : 8.6);
       camera.updateProjectionMatrix(); render();
     }
-    function render(){ renderer.render(scene, camera); }
+    function render(){
+      renderer.render(scene, camera);
+      proj.set(0, slotY + pig.position.y, 0).project(camera);
+      chip.style.left = ((proj.x + 1) / 2 * stage.clientWidth) + 'px';
+      chip.style.top = ((1 - proj.y) / 2 * stage.clientHeight) + 'px';
+    }
     window.addEventListener('resize', resize);
 
     function clamp(v){ return Math.max(0, Math.min(1, v)); }
-    function eio(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
-    function eout(t){ return 1 - Math.pow(1 - t, 3); }
-    var saved = 345;
+    function sstep(t){ t = clamp(t); return t * t * (3 - 2 * t); }
+    function eio(t){ t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function eout(t){ t = clamp(t); return 1 - Math.pow(1 - t, 4); }
+
+    // valor guardado: conta de 345 até 350 quando a moeda entra (e volta se a pessoa rolar para cima)
+    var saved = 345, shown = {v: saved}, inside = false, chipTl = null;
+    function setVal(){ valEl.textContent = 'R$ ' + Math.round(shown.v); bar.style.width = (shown.v / 500 * 100) + '%'; }
+    function deposit(on){
+      if (on === inside) return; inside = on;
+      if (!hasGsap){ shown.v = on ? saved + 5 : saved; setVal(); return; }
+      gsap.to(shown, {v: on ? saved + 5 : saved, duration: on ? 1 : .35, ease: on ? 'power2.out' : 'power1.out', onUpdate: setVal, overwrite: true});
+      if (on){
+        card.classList.add('pulse'); setTimeout(function(){ card.classList.remove('pulse'); }, 1100);
+        if (chipTl) chipTl.kill();
+        chipTl = gsap.timeline()
+          .fromTo(chip, {opacity: 0, scale: .4, y: 0}, {opacity: 1, scale: 1.12, y: -34, duration: .45, ease: 'back.out(2.2)'})
+          .to(chip, {scale: 1, duration: .25, ease: 'power2.out'})
+          .to(chip, {y: -120, opacity: 0, duration: 1.1, ease: 'power2.in'}, '+=.35');
+      } else if (chipTl){ chipTl.kill(); gsap.set(chip, {opacity: 0}); }
+    }
+
+    var hoverY = slotY + coinR + .2, sinkY = slotY - coinR - .1;
     function apply(p){
-      var a = clamp(p / .58), b = clamp((p - .6) / .2), c = clamp((p - .8) / .2);
-      pig.rotation.y = .95 * (1 - eio(a)) - .05; pig.rotation.x = .08 * (1 - eio(a));
-      // moeda: cai girando, desacelera e fica de frente sobre a fenda
-      coin.position.set(0, 3.3 + (slotY + coinR + .22 - 3.3) * eout(a) - (slotY + coinR + .22 - (slotY - coinR - .1)) * (b * b), 0);
-      coin.rotation.y = (1 - eout(a)) * Math.PI * 7;
-      coin.rotation.z = Math.sin(a * Math.PI) * .25;
-      // cofrinho dá um pulinho quando a moeda entra
-      var hop = Math.sin(c * Math.PI);
-      pig.position.y = hop * .12; body.scale.y = 1 - hop * .05; body.scale.x = 1.2 + hop * .04;
-      shadow.scale.setScalar(1 - hop * .12);
-      var inside = b >= 1;
-      chip.style.opacity = c > 0 ? Math.sin(c * Math.PI) * 1.2 : 0;
-      chip.style.transform = 'translate(-50%,' + (-c * 30) + 'px)';
-      var v = inside ? saved + 5 : saved;
-      valEl.textContent = 'R$ ' + v; bar.style.width = (v / 500 * 100) + '%';
+      var a = clamp(p / .62), b = (p - .54) / .3, c = (p - .82) / .16;
+      // cofrinho gira devagar até ficar de lado, com o pinguim de frente
+      pig.rotation.y = .9 * (1 - eio(a)) - .05; pig.rotation.x = .06 * (1 - eio(a));
+      // moeda: um só movimento — cai girando, desacelera sobre a fenda e desliza para dentro
+      var y = 3.4 + (hoverY - 3.4) * eout(a) - (hoverY - sinkY) * eio(b);
+      coin.position.set(0, y + Math.sin(sstep(a) * Math.PI) * .05, 0);
+      coin.rotation.y = (1 - eout(a)) * Math.PI * 6;
+      coin.rotation.z = Math.sin(eout(a) * Math.PI) * .2 * (1 - sstep(b));
+      // pulinho do cofrinho
+      var hop = Math.sin(clamp(c) * Math.PI) * (1 - clamp(c) * .3);
+      pig.position.y = hop * .1; body.scale.y = 1 - hop * .045; body.scale.x = 1.2 + hop * .035;
+      shadow.scale.setScalar(1 - hop * .1);
+      deposit(b >= .96);
       render();
     }
-    resize(); apply(animate ? 0 : 1);
-
-    if (animate){
-      var st = {p: 0};
-      gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=230%', pin: true, scrub: 1.2, anticipatePin: 1,
-        onRefresh: resize}})
-        .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
-    }
+    resize(); setVal();
+    if (!animate){ apply(1); return; }
+    apply(0);
+    var st = {p: 0};
+    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=240%', pin: true, scrub: 1.5, anticipatePin: 1, onRefresh: resize}})
+      .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
   })();
 
   /* ---------- letras animadas no scroll ---------- */
