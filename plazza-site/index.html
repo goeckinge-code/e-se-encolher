@@ -314,6 +314,8 @@ main{position:relative;z-index:1}
 
 .feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sec-title .green{color:var(--c-up);text-shadow:0 0 24px rgba(94,230,160,.35)}
+.sec-title .gold{color:#ffd166;text-shadow:0 0 24px rgba(255,209,102,.35)}   /* vitória */
+.sec-title .calm{color:#8ecbff;text-shadow:0 0 24px rgba(142,203,255,.3)}   /* tranquilidade */
 .feat{padding:28px 26px;display:grid;gap:10px;align-content:start;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .feat svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .feat h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
@@ -563,7 +565,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     <div class="wrap">
       <div class="sec-head">
         <div class="eyebrow">Quem somos</div>
-        <h2 class="sec-title">Uma fintech feita para <em>organizar</em>, não para complicar.</h2>
+        <h2 class="sec-title">Uma fintech feita para <em class="green">organizar</em>, não para complicar.</h2>
       </div>
       <div class="about">
         <p class="about__statement fill">A Plazza nasceu para ajudar pessoas a entenderem o próprio dinheiro. <span>Juntamos entradas, gastos e metas em um painel simples, para que cada decisão seja tomada com informação, e não no susto do fim do mês.</span></p>
@@ -593,7 +595,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     <div class="wrap save__grid">
       <div class="save__text">
         <div class="eyebrow">Poupar</div>
-        <h2 class="sec-title">Cada moeda guardada <em>vira conquista.</em></h2>
+        <h2 class="sec-title">Cada moeda guardada <em class="gold">vira conquista.</em></h2>
         <p class="lead">Defina quanto quer guardar por mês e acompanhe o seu cofrinho crescer. Valores pequenos, guardados com constância, viram a sua reserva.</p>
         <div class="save__stat glass">
           <div class="save__row"><small>Guardado em novembro</small><span class="tag">Exemplo</span></div>
@@ -614,7 +616,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     <div class="wrap">
       <div class="sec-head">
         <div class="eyebrow">Como ajudamos você</div>
-        <h2 class="sec-title">Quatro passos para sair do aperto <em>e entrar no controle.</em></h2>
+        <h2 class="sec-title">Quatro passos para sair do aperto <em>e <span class="calm">entrar no controle</span>.</em></h2>
         <p class="lead">Organizar as finanças é um hábito. A Plazza divide esse hábito em passos curtos que cabem na sua rotina.</p>
       </div>
       <ol class="flow">
