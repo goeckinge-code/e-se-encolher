@@ -34,6 +34,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 img{max-width:100%;height:auto;display:block}
@@ -149,12 +150,14 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .screen{position:relative;width:100%;height:100%;border-radius:14.6% / 6.9%;overflow:hidden;background:#000;
   font-size:calc(var(--ph) / 48);color:#f2f2f3;font-family:var(--f-body);line-height:1.35}
 
+/* conteúdo montado em 2x e reduzido: o navegador rasteriza com o dobro de pixels (nítido no PC mesmo girando em 3D) */
+.hd{position:absolute;left:0;top:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0;font-size:calc(var(--ph) / 24)}
 /* conteúdo da tela do app */
 .island{position:absolute;z-index:5;left:50%;top:1.1%;transform:translateX(-50%);width:31%;height:3.6%;border-radius:999px;background:#000}
 .status{position:absolute;z-index:4;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:1.05em 2em 0 2.3em;font-weight:700;font-size:.9em}
 .status .ic{display:flex;gap:.35em;align-items:center}
 .status svg{height:.85em;width:auto;fill:#fff}
-.screen::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:4.2em;background:linear-gradient(#000 62%,rgba(0,0,0,0));pointer-events:none}
+.screen::after{content:"";position:absolute;z-index:7;inset:0 0 auto;height:4.2em;background:linear-gradient(#000 62%,rgba(0,0,0,0));pointer-events:none}
 .scroller{position:absolute;inset:0;padding:4.4em 1.1em 2em;will-change:transform}
 .app-head{display:flex;align-items:center;gap:.6em;margin-bottom:1em}
 .app-av{width:2.3em;height:2.3em;border-radius:.7em;background:#1d1d20;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)}
@@ -348,6 +351,51 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 .legend li{transition:opacity .3s;cursor:pointer;border-radius:8px}
 .legend li.dim{opacity:.35}
 .chart svg{touch-action:pan-y}
+/* celular: efeitos mais leves para a rolagem ficar fluida */
+@media (pointer: coarse){
+  .ambient svg{animation:none!important}
+  .chart.glass,.cta.glass,.pillar.glass,.feat,.flow li,.save__stat{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .chart.glass,.cta.glass,.pillar.glass,.feat,.flow li,.save__stat{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+  .ambient__logo{will-change:auto}
+}
+/* ---------- cadastro (janela de vidro) ---------- */
+.signup{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center;
+  padding:0 max(12px, env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px, env(safe-area-inset-left,0px))}
+.signup__veil{position:absolute;inset:0;background:rgba(5,5,6,.38);-webkit-backdrop-filter:blur(14px) saturate(120%);backdrop-filter:blur(14px) saturate(120%);opacity:0;transition:opacity .45s ease}
+.signup.open .signup__veil{opacity:1}
+.signup__sheet{position:relative;width:min(440px,100%);max-height:calc(100svh - 24px);overflow:auto;border-radius:30px;padding:26px 24px 22px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));-webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 30px 80px rgba(0,0,0,.55);
+  transform:translateY(110%);transition:transform .55s cubic-bezier(.2,.9,.25,1)}
+.signup.open .signup__sheet{transform:none}
+@media (min-width:700px){ .signup{align-items:center} .signup__sheet{transform:translateY(40px) scale(.96);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.25,1),opacity .35s} .signup.open .signup__sheet{opacity:1} }
+.signup__grab{display:block;width:40px;height:5px;border-radius:99px;background:rgba(255,255,255,.3);margin:-12px auto 12px}
+@media (min-width:700px){ .signup__grab{display:none} }
+.signup__x{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.signup__x svg{width:16px;height:16px}
+.signup__head{display:grid;justify-items:center;text-align:center;gap:8px;margin-bottom:18px}
+.signup__head img{width:64px;height:auto}
+.signup__head h2,.signup__done h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.signup__head p,.signup__done p{color:var(--ink-2);font-size:14.5px;max-width:30ch}
+.signup form{display:grid;gap:12px}
+.field{display:grid;gap:6px}
+.field > span:first-child{font-size:12.5px;font-weight:600;color:var(--ink-2);padding-left:4px}
+.field input{width:100%;font:500 16px/1.2 var(--f-body);color:var(--ink);padding:14px 16px;border-radius:16px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);outline:none;transition:border-color .2s, background .2s, box-shadow .2s}
+.field input::placeholder{color:var(--ink-3)}
+.field input:focus{border-color:rgba(142,203,255,.7);background:rgba(255,255,255,.1);box-shadow:0 0 0 4px rgba(142,203,255,.15)}
+.field input[aria-invalid="true"]{border-color:rgba(255,123,147,.8)}
+.field__pw{position:relative;display:block}
+.field__pw input{padding-right:50px}
+.field__pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--ink-2);cursor:pointer;display:grid;place-items:center}
+.field__pw button svg{width:20px;height:20px}
+.signup__err{min-height:1.2em;color:var(--c-down);font-size:13px;padding-left:4px}
+.signup__go{width:100%;padding:15px;font-size:16px}
+.signup__fine{color:var(--ink-3);font-size:12px;text-align:center}
+.signup__done{display:grid;justify-items:center;text-align:center;gap:10px;padding:10px 0 4px}
+.signup__check{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#06210f;background:var(--c-up);box-shadow:0 0 30px rgba(94,230,160,.5)}
+.signup__check svg{width:32px;height:32px}
+html.modal-open{overflow:hidden}
 /* aviso flutuante */
 .toast{position:fixed;z-index:120;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,20px);
   padding:14px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s, transform .3s;max-width:calc(100vw - 32px);text-align:center}
@@ -459,7 +507,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
         <h1>Seu dinheiro em ordem, <em>sem complicação.</em></h1>
         <p>A Plazza reúne suas entradas, gastos e metas em um só lugar e mostra, em gráficos claros, para onde vai cada real.</p>
         <div class="actions">
-          <a class="btn btn--solid" href="#criar" data-soon>Criar minha conta</a>
+          <a class="btn btn--solid" href="#criar" data-signup aria-haspopup="dialog">Criar minha conta</a>
           <a class="btn" href="#sobre">Conhecer a Plazza</a>
         </div>
       </div>
@@ -493,7 +541,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
         <div class="face back"></div>
         <div class="face front">
           <div class="bezel">
-            <div class="screen">
+            <div class="screen"><div class="hd">
               <div class="island"></div>
               <div class="status"><span>9:41</span>
                 <span class="ic">
@@ -548,7 +596,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
                   <div class="goal"><div class="goal-top"><span>Notebook novo</span><span>R$ 1.900 de 4.500</span></div><div class="track"><i style="width:42%;--c:var(--c-alim)"></i></div></div>
                 </div>
               </div>
-            </div>
+            </div></div>
           </div>
         </div>
       </div>
@@ -633,7 +681,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     <div class="wrap">
       <div class="sec-head">
         <div class="eyebrow">Gráficos</div>
-        <h2 class="sec-title">Seu dinheiro, <em>desenhado com clareza.</em></h2>
+        <h2 class="sec-title">Seu dinheiro, <em class="calm">desenhado com clareza.</em></h2>
         <p class="lead">É assim que a Plazza mostra a sua vida financeira depois que você cria a conta. Os números abaixo são um exemplo.</p>
       </div>
       <div class="charts">
@@ -689,7 +737,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
           <p>Crie sua conta e monte o seu primeiro orçamento em poucos minutos.</p>
         </div>
         <div class="actions">
-          <a class="btn btn--solid" href="#criar" data-soon>Criar minha conta</a>
+          <a class="btn btn--solid" href="#criar" data-signup aria-haspopup="dialog">Criar minha conta</a>
           <a class="btn" href="#entrar" data-soon>Entrar</a>
         </div>
       </div>
@@ -703,6 +751,41 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     <span>© 2026 Plazza Fintech. Organização financeira para o dia a dia.</span>
   </div>
 </footer>
+
+<!-- Cadastro: janela de vidro que sobe de baixo (prévia, sem banco de dados ainda) -->
+<div class="signup" id="signup" hidden>
+  <div class="signup__veil" data-close></div>
+  <div class="signup__sheet glass" role="dialog" aria-modal="true" aria-labelledby="suTitle">
+    <span class="signup__grab" aria-hidden="true"></span>
+    <button class="signup__x" type="button" data-close aria-label="Fechar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <form id="suForm" novalidate>
+      <div class="signup__head">
+        <img src="assets/pinguim.webp" alt="" width="1100" height="854">
+        <h2 id="suTitle">Vem organizar com a Plazza</h2>
+        <p>A gente fica do seu lado em cada conta, meta e conquista. Leva menos de um minuto.</p>
+      </div>
+      <label class="field"><span>Como quer ser chamado?</span>
+        <input id="suName" name="nome" type="text" autocomplete="nickname" placeholder="Ex.: Ana" required maxlength="40"></label>
+      <label class="field"><span>E-mail</span>
+        <input id="suEmail" name="email" type="email" autocomplete="email" inputmode="email" placeholder="voce@email.com" required></label>
+      <label class="field"><span>Senha</span>
+        <span class="field__pw"><input id="suPass" name="senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8">
+        <button type="button" id="suEye" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+      <p class="signup__err" id="suErr" role="alert"></p>
+      <button class="btn btn--solid signup__go" type="submit">Criar minha conta</button>
+      <p class="signup__fine">Ao continuar, você concorda com os termos de uso da Plazza.</p>
+    </form>
+    <div class="signup__done" id="suDone" hidden>
+      <div class="signup__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h2 id="suHello">Tudo pronto!</h2>
+      <p>Seu painel com gráficos e metas chega na próxima etapa do site.</p>
+      <p class="signup__fine">Prévia: por enquanto os dados não são salvos.</p>
+      <button class="btn" type="button" data-close>Voltar ao site</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
@@ -724,6 +807,57 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       tt = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
     });
   });
+
+  var lenis = null;
+  /* ---------- cadastro: janela de vidro (sem banco de dados nesta etapa) ---------- */
+  (function(){
+    var box = document.getElementById('signup'), form = document.getElementById('suForm'), done = document.getElementById('suDone');
+    var nm = document.getElementById('suName'), em = document.getElementById('suEmail'), pw = document.getElementById('suPass'), err = document.getElementById('suErr'), eye = document.getElementById('suEye');
+    var back = null;
+    function open(e){
+      if (e) e.preventDefault();
+      back = document.activeElement;
+      form.hidden = false; done.hidden = true; err.textContent = '';
+      box.hidden = false; document.documentElement.classList.add('modal-open');
+      if (window.__lenis) window.__lenis.stop();
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){ box.classList.add('open'); }); });
+      setTimeout(function(){ nm.focus({preventScroll: true}); }, 380);
+    }
+    function close(){
+      box.classList.remove('open'); document.documentElement.classList.remove('modal-open');
+      if (window.__lenis) window.__lenis.start();
+      setTimeout(function(){ box.hidden = true; }, 500);
+      if (back && back.focus) back.focus({preventScroll: true});
+    }
+    document.querySelectorAll('[data-signup]').forEach(function(a){ a.addEventListener('click', open); });
+    box.querySelectorAll('[data-close]').forEach(function(b){ b.addEventListener('click', close); });
+    document.addEventListener('keydown', function(e){
+      if (box.hidden) return;
+      if (e.key === 'Escape') close();
+      if (e.key === 'Tab'){   // mantém o foco dentro da janela
+        var f = Array.prototype.filter.call(box.querySelectorAll('button, input'), function(x){ return x.offsetParent !== null; });
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    });
+    eye.addEventListener('click', function(){
+      var show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
+      eye.setAttribute('aria-label', show ? 'Esconder senha' : 'Mostrar senha');
+    });
+    [nm, em, pw].forEach(function(i){ i.addEventListener('input', function(){ i.removeAttribute('aria-invalid'); err.textContent = ''; }); });
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var msg = '';
+      if (!nm.value.trim()){ msg = 'Diga como você quer ser chamado.'; nm.setAttribute('aria-invalid', 'true'); nm.focus(); }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){ msg = 'Confira o e-mail: ele precisa ter @ e um domínio.'; em.setAttribute('aria-invalid', 'true'); em.focus(); }
+      else if (pw.value.length < 8){ msg = 'A senha precisa ter pelo menos 8 caracteres.'; pw.setAttribute('aria-invalid', 'true'); pw.focus(); }
+      err.textContent = msg; if (msg) return;
+      document.getElementById('suHello').textContent = 'Tudo pronto, ' + nm.value.trim().split(/\s+/)[0] + '!';
+      form.hidden = true; done.hidden = false; form.reset();
+      done.querySelector('button').focus({preventScroll: true});
+    });
+  })();
 
   /* ---------- celular ---------- */
   var phone = document.getElementById('phone');
@@ -765,10 +899,22 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   else {
     gsap.registerPlugin(ScrollTrigger);
 
-    // rolagem suave da página inteira (no toque do celular fica a rolagem nativa)
-    if (typeof Lenis !== 'undefined'){
+    // toque (celular): rolagem nativa, normalizada pelo ScrollTrigger para as partes fixas não tremerem
+    var touch = window.matchMedia('(pointer: coarse)').matches;
+    ScrollTrigger.config({ignoreMobileResize: true});
+    if (touch){
+      ScrollTrigger.normalizeScroll({allowNestedScroll: true, lockAxis: true, momentum: function(self){ return Math.min(3, self.velocityY / 1000); }});
+      document.querySelectorAll('a[href^="#"]:not([data-soon])').forEach(function(a){
+        a.addEventListener('click', function(e){
+          var id = a.getAttribute('href'); var target = id.length > 1 && document.querySelector(id);
+          if (target){ e.preventDefault(); window.scrollTo({top: target.getBoundingClientRect().top + window.scrollY, behavior: 'smooth'}); }
+        });
+      });
+    }
+    // computador: rolagem suave (Lenis)
+    if (typeof Lenis !== 'undefined' && !touch){
       ScrollTrigger.config({ignoreMobileResize: true});
-      var lenis = new Lenis({duration: 1.35, easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, wheelMultiplier: .9, touchMultiplier: 1.1});
+      lenis = window.__lenis = new Lenis({duration: 1.35, easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, wheelMultiplier: .9, touchMultiplier: 1.1});
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
       gsap.ticker.lagSmoothing(0);
