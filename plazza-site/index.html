@@ -1089,12 +1089,6 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     var skinTex = texFrom(skinC);
     function paintSkin(){
       var g = skinC.getContext('2d'); g.fillStyle = BASE; g.fillRect(0, 0, 4096, 2048);
-      if (peng.complete && peng.naturalWidth){
-        var w = 460, h = w * peng.naturalHeight / peng.naturalWidth, x = 1024 - w / 2, y = 970 - h / 2;
-        var t = document.createElement('canvas'); t.width = 4096; t.height = 2048; var tg = t.getContext('2d');
-        tg.imageSmoothingQuality = 'high'; tg.drawImage(peng, x, y, w, h); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = '#26262b'; tg.fillRect(0, 0, 4096, 2048);
-        g.drawImage(t, 0, 0);
-      }
       skinTex.needsUpdate = true;
     }
     paintSkin();
@@ -1118,10 +1112,10 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     var lip = new THREE.Mesh(new THREE.SphereGeometry(1.001, 64, 8, -.31, .62, Math.PI / 2 - .05, .1), new THREE.MeshPhysicalMaterial({color: 0xd8d6d3, roughness: .4, clearcoat: .8, polygonOffset: true, polygonOffsetFactor: -1}));
     lip.rotation.copy(slot.rotation); body.add(lip);   // borda levemente mais escura em volta
     // focinho torneado (frente arredondada)
-    var snoutProf = [[.4, -.06], [.385, .03], [.37, .1], [.362, .2], [.352, .262], [.33, .3], [.29, .322], [.2, .333], [0, .335]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
-    var snout = new THREE.Mesh(new THREE.LatheGeometry(snoutProf, 96), ceramic); snout.rotation.z = -Math.PI / 2; snout.position.set(1.02, -.1, 0); pig.add(snout);
+    var snoutProf = [[.3, -.08], [.285, .04], [.272, .14], [.266, .22], [.258, .27], [.24, .3], [.205, .318], [.13, .326], [0, .328]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
+    var snout = new THREE.Mesh(new THREE.LatheGeometry(snoutProf, 96), ceramic); snout.rotation.z = -Math.PI / 2; snout.position.set(1.0, -.04, 0); pig.add(snout);
     var dent = new THREE.MeshPhysicalMaterial({color: 0xcfcfd6, roughness: .4, clearcoat: .6});
-    [-.1, .1].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.05, 24, 16), dent); n.scale.set(.22, 1.1, .7); n.position.set(1.352, -.08, z); pig.add(n); });   // narinas rasas
+    [-.075, .075].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.04, 24, 16), dent); n.scale.set(.22, 1.15, .7); n.position.set(1.326, -.03, z); pig.add(n); });   // narinas rasas
     // olhos sobre a superfície do corpo
     var eyeMat = new THREE.MeshPhysicalMaterial({color: 0x020203, roughness: .12, metalness: 0, clearcoat: .5, clearcoatRoughness: .04, envMapIntensity: .3});
     [1, -1].forEach(function(s){
@@ -1141,26 +1135,42 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       var at = onBody(s > 0 ? Math.PI * .7 : Math.PI * 1.3, Math.PI * .22, .93);
       ear.position.copy(at); ear.rotation.set(s * .3, s * .45, -.5); pig.add(ear);
     });
-    // mini coroa dourada com pedras coloridas, entre as orelhas
+    // mini coroa: uma peça só (silhueta com 5 pontas curvada em anel), ouro polido e pedras coloridas
     (function(){
-      var gold = new THREE.MeshPhysicalMaterial({color: 0xf2c14e, metalness: 1, roughness: .22, clearcoat: .6, envMapIntensity: 1.3});
-      var gem = function(c){ return new THREE.MeshPhysicalMaterial({color: c, emissive: c, emissiveIntensity: .12, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .6}); };
-      var crown = new THREE.Group(), R0 = .2, H0 = .1;
-      var band = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0 * 1.04, H0, 64, 1, true), gold); band.material.side = THREE.DoubleSide; crown.add(band);
-      var rimT = new THREE.Mesh(new THREE.TorusGeometry(R0, .012, 12, 64), gold); rimT.rotation.x = Math.PI / 2; rimT.position.y = H0 / 2; crown.add(rimT);
-      var rimB = new THREE.Mesh(new THREE.TorusGeometry(R0 * 1.04, .014, 12, 64), gold); rimB.rotation.x = Math.PI / 2; rimB.position.y = -H0 / 2; crown.add(rimB);
-      var cols = [0xff3d6e, 0x3d8bff, 0x2fd39a, 0xb36bff, 0xffb02e];
-      for (var i = 0; i < 5; i++){
-        var a = i / 5 * Math.PI * 2;
-        var spike = new THREE.Mesh(new THREE.ConeGeometry(.06, .16, 24), gold); spike.position.set(Math.cos(a) * R0, H0 / 2 + .075, Math.sin(a) * R0); crown.add(spike);
-        var ball = new THREE.Mesh(new THREE.SphereGeometry(.034, 32, 24), gem(cols[i])); ball.position.set(Math.cos(a) * R0, H0 / 2 + .165, Math.sin(a) * R0); crown.add(ball);   // pedra colorida na ponta
-        var g = new THREE.Mesh(new THREE.OctahedronGeometry(.036, 1), gem(cols[(i + 2) % 5])); g.scale.set(1, 1.35, .55);
-        var ga = a + Math.PI / 5; g.position.set(Math.cos(ga) * (R0 + .016), 0, Math.sin(ga) * (R0 + .016)); g.lookAt(Math.cos(ga) * 2, 0, Math.sin(ga) * 2); crown.add(g);
+      var gold = new THREE.MeshPhysicalMaterial({color: 0xdca12a, metalness: 1, roughness: .17, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.9, emissive: 0x2a1700, emissiveIntensity: .25, side: THREE.DoubleSide});
+      function gem(c){ return new THREE.MeshPhysicalMaterial({color: c, emissive: c, emissiveIntensity: .08, roughness: .06, metalness: .1, clearcoat: 1, clearcoatRoughness: .01, envMapIntensity: .9}); }
+      var R0 = .19, H = .1, N = 5, C = Math.PI * 2 * R0, seg = C / N, spikeH = .13;
+      function topY(th){ var t = ((th / (Math.PI * 2) * N) % 1 + 1) % 1; return H + spikeH * Math.max(0, 1 - Math.abs(t - .5) * 2); }   // pontas retas
+      // casca lisa: grade fina ao redor (sem facetas), altura segue a silhueta das pontas
+      var shell = new THREE.PlaneGeometry(1, 1, 400, 6), sp = shell.attributes.position;
+      for (var v = 0; v < sp.count; v++){
+        var u = sp.getX(v) + .5, w = sp.getY(v) + .5, th = u * Math.PI * 2, y = w * topY(th), r = R0 + .004 * (1 - w);
+        sp.setXYZ(v, Math.sin(th) * r, y, Math.cos(th) * r);
+      }
+      shell.computeVertexNormals();
+      var crown = new THREE.Group(), inner = new THREE.Group(); crown.add(inner); inner.position.y = -H / 2;
+      inner.add(new THREE.Mesh(shell, gold));
+      // borda superior polida: um tubo arredondado contornando todas as pontas
+      var edge = []; for (var e = 0; e < 400; e++){ var th2 = e / 400 * Math.PI * 2; edge.push(new THREE.Vector3(Math.sin(th2) * R0, topY(th2), Math.cos(th2) * R0)); }
+      inner.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge, true, 'catmullrom', 0), 800, .009, 12, true), gold));
+      // aros da faixa
+      var rimB = new THREE.Mesh(new THREE.TorusGeometry(R0 + .006, .015, 16, 128), gold); rimB.rotation.x = Math.PI / 2; rimB.position.y = .006; inner.add(rimB);
+      var rimT = new THREE.Mesh(new THREE.TorusGeometry(R0 + .005, .009, 12, 128), gold); rimT.rotation.x = Math.PI / 2; rimT.position.y = H - .01; inner.add(rimT);
+      var cols = [0xe8164f, 0x1f6dff, 0x0fbf7a, 0x8b3dff, 0xff8a00];
+      for (var j = 0; j < N; j++){
+        var a = (j + .5) * seg / R0;                                  // ângulo do pico
+        var tipY = -H / 2 + H + spikeH + .016, rr = R0;
+        var ball = new THREE.Mesh(new THREE.SphereGeometry(.026, 32, 24), gem(cols[j]));   // pedra redonda no bico
+        ball.position.set(Math.sin(a) * rr, tipY, Math.cos(a) * rr); crown.add(ball);
+        var cab = new THREE.Mesh(new THREE.SphereGeometry(.03, 32, 24), gem(cols[(j + 2) % N]));   // cabochão na faixa
+        cab.scale.set(1, 1.25, .45); var ca = a; cab.position.set(Math.sin(ca) * (R0 + .022), 0, Math.cos(ca) * (R0 + .022)); cab.lookAt(Math.sin(ca) * 3, 0, Math.cos(ca) * 3); crown.add(cab);
+        var d = new THREE.Mesh(new THREE.OctahedronGeometry(.018, 0), gem(0xffffff)); var da = a + Math.PI / N;   // brilhante entre pedras
+        d.position.set(Math.sin(da) * (R0 + .02), .005, Math.cos(da) * (R0 + .02)); d.lookAt(Math.sin(da) * 3, .005, Math.cos(da) * 3); d.scale.set(1, 1.3, .5); crown.add(d);
       }
       var at = onBody(Math.PI, Math.PI * .17, 1), n = new THREE.Vector3(at.x / 1.21, at.y, at.z).normalize();
-      crown.position.copy(at).addScaledVector(n, .045);
+      crown.position.copy(at).addScaledVector(n, .05);
       crown.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
-      crown.rotateZ(.12);   // levemente de lado, charmosa
+      crown.rotateZ(.1);
       pig.add(crown);
     })();
 
