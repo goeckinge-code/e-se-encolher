@@ -382,13 +382,22 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 .field > span:first-child{font-size:12.5px;font-weight:600;color:var(--ink-2);padding-left:4px}
 .field input{width:100%;font:500 16px/1.2 var(--f-body);color:var(--ink);padding:14px 16px;border-radius:16px;
   background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);outline:none;transition:border-color .2s, background .2s, box-shadow .2s}
-.field input::placeholder{color:var(--ink-3)}
+.field input::placeholder{color:rgba(255,255,255,.62)}
 .field input:focus{border-color:rgba(142,203,255,.7);background:rgba(255,255,255,.1);box-shadow:0 0 0 4px rgba(142,203,255,.15)}
 .field input[aria-invalid="true"]{border-color:rgba(255,123,147,.8)}
 .field__pw{position:relative;display:block}
 .field__pw input{padding-right:50px}
 .field__pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--ink-2);cursor:pointer;display:grid;place-items:center}
 .field__pw button svg{width:20px;height:20px}
+.terms{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:13.5px;color:var(--ink-2);cursor:pointer;padding:2px 4px;line-height:1.4}
+.terms input{position:absolute;opacity:0;width:1px;height:1px}
+.terms__box{width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);display:grid;place-items:center;color:#06210f;transition:background .2s,border-color .2s,transform .15s}
+.terms__box svg{width:15px;height:15px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s}
+.terms input:checked + .terms__box{background:var(--c-up);border-color:var(--c-up)}
+.terms input:checked + .terms__box svg{opacity:1;transform:none}
+.terms input:focus-visible + .terms__box{box-shadow:0 0 0 4px rgba(142,203,255,.3)}
+.terms.invalid .terms__box{border-color:rgba(255,123,147,.9)}
+.terms u{text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px;color:var(--ink)}
 .signup__err{min-height:1.2em;color:var(--c-down);font-size:13px;padding-left:4px}
 .signup__go{width:100%;padding:15px;font-size:16px}
 .signup__fine{color:var(--ink-3);font-size:12px;text-align:center}
@@ -396,6 +405,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 .signup__check{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#06210f;background:var(--c-up);box-shadow:0 0 30px rgba(94,230,160,.5)}
 .signup__check svg{width:32px;height:32px}
 html.modal-open{overflow:hidden}
+@media (max-height:820px){ .signup__sheet{padding:20px 20px 18px} .signup__head{gap:4px;margin-bottom:10px} .signup__head img{width:46px} .signup__head h2{font-size:21px} .signup__head p{font-size:13.5px} .signup form{gap:9px} .field input{padding:12px 14px} }
 /* aviso flutuante */
 .toast{position:fixed;z-index:120;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,20px);
   padding:14px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s, transform .3s;max-width:calc(100vw - 32px);text-align:center}
@@ -773,9 +783,13 @@ html.modal-open{overflow:hidden}
       <label class="field"><span>Senha</span>
         <span class="field__pw"><input id="suPass" name="senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" required minlength="8">
         <button type="button" id="suEye" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+      <label class="terms" for="suTerms">
+        <input id="suTerms" name="termos" type="checkbox" required>
+        <span class="terms__box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span>Li e aceito os <u>termos de uso</u> e a <u>política de privacidade</u> da Plazza.</span>
+      </label>
       <p class="signup__err" id="suErr" role="alert"></p>
       <button class="btn btn--solid signup__go" type="submit">Criar minha conta</button>
-      <p class="signup__fine">Ao continuar, você concorda com os termos de uso da Plazza.</p>
     </form>
     <div class="signup__done" id="suDone" hidden>
       <div class="signup__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
@@ -812,7 +826,7 @@ html.modal-open{overflow:hidden}
   /* ---------- cadastro: janela de vidro (sem banco de dados nesta etapa) ---------- */
   (function(){
     var box = document.getElementById('signup'), form = document.getElementById('suForm'), done = document.getElementById('suDone');
-    var nm = document.getElementById('suName'), em = document.getElementById('suEmail'), pw = document.getElementById('suPass'), err = document.getElementById('suErr'), eye = document.getElementById('suEye');
+    var tm = document.getElementById('suTerms'), nm = document.getElementById('suName'), em = document.getElementById('suEmail'), pw = document.getElementById('suPass'), err = document.getElementById('suErr'), eye = document.getElementById('suEye');
     var back = null;
     function open(e){
       if (e) e.preventDefault();
@@ -835,7 +849,7 @@ html.modal-open{overflow:hidden}
       if (box.hidden) return;
       if (e.key === 'Escape') close();
       if (e.key === 'Tab'){   // mantém o foco dentro da janela
-        var f = Array.prototype.filter.call(box.querySelectorAll('button, input'), function(x){ return x.offsetParent !== null; });
+        var f = Array.prototype.filter.call(box.querySelectorAll('button, input:not([type=checkbox]), .terms input'), function(x){ return x.offsetParent !== null; });
         var first = f[0], last = f[f.length - 1];
         if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
         else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
@@ -845,6 +859,7 @@ html.modal-open{overflow:hidden}
       var show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
       eye.setAttribute('aria-label', show ? 'Esconder senha' : 'Mostrar senha');
     });
+    tm.addEventListener('change', function(){ tm.closest('.terms').classList.remove('invalid'); err.textContent = ''; });
     [nm, em, pw].forEach(function(i){ i.addEventListener('input', function(){ i.removeAttribute('aria-invalid'); err.textContent = ''; }); });
     form.addEventListener('submit', function(e){
       e.preventDefault();
@@ -852,6 +867,7 @@ html.modal-open{overflow:hidden}
       if (!nm.value.trim()){ msg = 'Diga como você quer ser chamado.'; nm.setAttribute('aria-invalid', 'true'); nm.focus(); }
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){ msg = 'Confira o e-mail: ele precisa ter @ e um domínio.'; em.setAttribute('aria-invalid', 'true'); em.focus(); }
       else if (pw.value.length < 8){ msg = 'A senha precisa ter pelo menos 8 caracteres.'; pw.setAttribute('aria-invalid', 'true'); pw.focus(); }
+      else if (!tm.checked){ msg = 'Para continuar, marque que aceita os termos de uso.'; tm.closest('.terms').classList.add('invalid'); tm.focus(); }
       err.textContent = msg; if (msg) return;
       document.getElementById('suHello').textContent = 'Tudo pronto, ' + nm.value.trim().split(/\s+/)[0] + '!';
       form.hidden = true; done.hidden = false; form.reset();
