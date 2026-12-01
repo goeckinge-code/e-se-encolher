@@ -1387,7 +1387,7 @@ html.modal-open{overflow:hidden}
     if (!animate){ loadFrames(); apply(1); return; }
     apply(0);
     var st = {p: 0};
-    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: function(){ return '+=' + (TOUCH ? 150 : 200) + '%'; }, pin: true, scrub: TOUCH ? .4 : .7, anticipatePin: 1, onRefresh: layout}})
+    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=220%', pin: true, scrub: TOUCH ? .4 : .7, anticipatePin: 1, onRefresh: layout}})
       .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
   })();
 
