@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ARTIFACT-HEAD-START -->
+<title>Plazza Fintech</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Plazza Fintech: organize entradas, gastos e metas em um só lugar, com gráficos claros.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: palco fixo no scroll (texto à esquerda, celular à direita; no celular, texto em cima e aparelho embaixo), depois seções em coluna única de 1180px. */
+:root{
+  --ink:#f4f4f5;          /* branco principal */
+  --ink-2:#b4b4ba;        /* cinza claro, texto secundário */
+  --ink-3:#7a7a82;        /* cinza médio, legendas */
+  --line:rgba(255,255,255,.12);
+  --bg:#050506;           /* preto de fundo */
+  --bg-2:#0e0e10;         /* preto elevado */
+  --metal-1:#eceef1; --metal-2:#b9bbc1; --metal-3:#8d8f96;
+  --glass:rgba(255,255,255,.07);
+  --glass-hi:rgba(255,255,255,.14);
+  --glass-edge:rgba(255,255,255,.22);
+  --good:#d9f2e3; --warn:#f2e6cf;
+  --f-display:"Manrope", "Helvetica Neue", Arial, sans-serif;
+  --f-body:"Manrope", "Helvetica Neue", Arial, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --gutter:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.025em}
+p{margin:0}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:999px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding-left:var(--gutter);padding-right:var(--gutter-r)}
+
+/* ---------- fundo ambiente (ondas cinza, base para o vidro) ---------- */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.ambient::before{content:"";position:absolute;inset:-20%;
+  background:
+    radial-gradient(40% 35% at 78% 30%, rgba(255,255,255,.10), transparent 70%),
+    radial-gradient(35% 30% at 15% 75%, rgba(255,255,255,.07), transparent 70%),
+    radial-gradient(60% 50% at 50% 110%, rgba(120,120,130,.12), transparent 70%);}
+.ambient svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.ambient path{fill:none;stroke-linecap:round}
+@media (prefers-reduced-motion:no-preference){
+  .ambient svg g{animation:drift 22s ease-in-out infinite alternate}
+}
+@keyframes drift{to{transform:translate3d(-3%,2%,0)}}
+
+/* ---------- vidro (botões e superfícies) ---------- */
+.glass{
+  background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.04));
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.35), 0 10px 30px rgba(0,0,0,.35);
+}
+.btn{
+  --pad:.85em 1.4em;
+  display:inline-flex;align-items:center;justify-content:center;gap:.55em;
+  padding:var(--pad);border-radius:999px;font:600 15px/1 var(--f-body);letter-spacing:-.005em;
+  color:var(--ink);text-decoration:none;cursor:pointer;position:relative;isolation:isolate;
+  background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
+  -webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 1px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.35);
+  transition:transform .25s cubic-bezier(.2,.8,.2,1), background .25s, box-shadow .25s;
+}
+.btn::after{content:"";position:absolute;inset:1px;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% -20%, rgba(255,255,255,.28), transparent 55%);opacity:.8}
+.btn:hover{transform:translateY(-1px);background:linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.08))}
+.btn:active{transform:scale(.97)}
+.btn--solid{color:#0b0b0c;background:linear-gradient(180deg,#ffffff,#d8d9dd);border-color:rgba(255,255,255,.9);
+  box-shadow:inset 0 1px 0 #fff, inset 0 -2px 3px rgba(0,0,0,.12), 0 10px 30px rgba(255,255,255,.08)}
+.btn--solid::after{display:none}
+.btn--solid:hover{background:linear-gradient(180deg,#ffffff,#e6e7ea)}
+.btn svg{width:1.05em;height:1.05em}
+
+/* ---------- tela de carregamento ---------- */
+.loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;
+  padding-left:var(--gutter);padding-right:var(--gutter-r)}
+.loader__inner{display:grid;justify-items:center;gap:22px;width:min(320px,80vw)}
+.loader__peng{width:min(190px,46vw);filter:drop-shadow(0 10px 40px rgba(255,255,255,.12))}
+@media (prefers-reduced-motion:no-preference){.loader__peng{animation:bob 2.4s ease-in-out infinite}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.loader__word{font:800 clamp(28px,7vw,40px)/1 var(--f-display);letter-spacing:.42em;margin-right:-.42em}
+.loader__bar{width:100%;height:10px;border-radius:999px;padding:2px;overflow:hidden}
+.loader__fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#9a9ba1,#ffffff);box-shadow:0 0 14px rgba(255,255,255,.45);transition:width .2s linear}
+.loader__pct{font:500 12px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.12em}
+.loader.is-done{animation:loaderOut .9s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes loaderOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
+
+/* ---------- barra de navegação ---------- */
+.nav{position:fixed;z-index:50;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 14px);
+  padding-left:var(--gutter);padding-right:var(--gutter-r);pointer-events:none}
+.nav__bar{pointer-events:auto;max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;
+  padding:8px 8px 8px 16px;border-radius:999px}
+.nav__brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.nav__brand img{height:28px;width:auto}
+.nav__brand span{font:800 15px/1 var(--f-display);letter-spacing:.28em}
+.nav__links{display:flex;gap:4px}
+.nav__links a{font-size:14px;font-weight:500;color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:999px;transition:color .2s, background .2s}
+.nav__links a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.nav .btn{--pad:.7em 1.15em;font-size:14px}
+@media (max-width:820px){.nav__links{display:none}}
+
+/* ---------- palco do celular (hero com scroll) ---------- */
+.stage{position:relative;z-index:1;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.stage__grid{height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:32px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:28px}
+.captions{position:relative;min-height:340px}
+.cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:34rem}
+.cap[data-i="0"]{position:relative}
+.cap:not([data-i="0"]){opacity:0;visibility:hidden}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+.cap h1{font-size:clamp(38px,5.6vw,74px);line-height:1.02;font-weight:800}
+.cap h2{font-size:clamp(30px,4.2vw,54px);line-height:1.05;font-weight:800}
+.cap h1 em,.cap h2 em,.sec-title em{font-style:normal;color:var(--ink-3)}
+.cap p{color:var(--ink-2);font-size:clamp(15px,1.35vw,18px);max-width:31rem}
+.cap .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.steps{display:flex;gap:6px;margin-top:4px}
+.steps i{width:22px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);transition:background .3s,width .3s}
+.steps i.on{background:var(--ink);width:36px}
+
+.phone-wrap{position:relative;display:grid;place-items:center;height:100%;perspective:1800px}
+.phone-glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side, rgba(255,255,255,.18), transparent);filter:blur(10px)}
+
+/* aparelho 3D: a altura define tudo, o resto é proporcional */
+.phone{--ph:min(78svh, 680px);--th:calc(var(--ph) * .024);
+  position:relative;height:var(--ph);aspect-ratio:.486;max-width:100%;
+  transform-style:preserve-3d;transform:rotateY(160deg) rotateX(6deg) rotateZ(-4deg);will-change:transform}
+.face{position:absolute;inset:0;border-radius:calc(var(--ph)*.085);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.front{transform:translateZ(calc(var(--th)/2));
+  background:linear-gradient(135deg,var(--metal-1),var(--metal-3) 45%,var(--metal-1) 60%,var(--metal-2));
+  padding:calc(var(--ph)*.007);box-shadow:0 40px 80px rgba(0,0,0,.6)}
+.bezel{width:100%;height:100%;border-radius:calc(var(--ph)*.079);background:#000;padding:calc(var(--ph)*.011)}
+.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--ph)*.07);overflow:hidden;background:#0a0a0b;
+  font-size:calc(var(--ph) / 48);color:#f2f2f3;font-family:var(--f-body);line-height:1.35}
+.back{transform:rotateY(180deg) translateZ(calc(var(--th)/2));overflow:hidden;
+  background:linear-gradient(160deg,#f3f4f6 0%,#d3d4d8 40%,#e9eaed 62%,#c3c4c9 100%);
+  box-shadow:inset 0 0 0 calc(var(--ph)*.006) #a9abb1, 0 40px 80px rgba(0,0,0,.6)}
+.back__cam{position:absolute;left:6%;top:3.2%;width:46%;aspect-ratio:1;border-radius:22%;
+  background:linear-gradient(145deg,#e6e7ea,#c7c8cd);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8), 0 4px 10px rgba(0,0,0,.18)}
+.lens{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#3b3f52 0 8%,#0b0c10 20% 52%,#2b2d33 54%,#d9dadf 60%,#9fa1a7 72%,#e8e9ec 80%);
+  box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.lens.l1{left:6%;top:6%}.lens.l2{left:6%;bottom:6%}.lens.l3{right:10%;top:30%}
+.flash{position:absolute;right:12%;top:8%;width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff8e6,#e0d9c7)}
+.mic{position:absolute;right:16%;bottom:14%;width:9%;aspect-ratio:1;border-radius:50%;background:#2a2b2f}
+.back__logo{position:absolute;left:50%;top:56%;width:34%;transform:translate(-50%,-50%);filter:brightness(.62) contrast(1.1);opacity:.55}
+.back__word{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:800 calc(var(--ph)*.022)/1 var(--f-display);letter-spacing:.4em;color:#9c9ea4}
+.edge{position:absolute;top:calc(var(--ph)*.06);bottom:calc(var(--ph)*.06);width:var(--th);
+  background:linear-gradient(90deg,#8c8e94,#f1f2f4 45%,#a3a5ab)}
+.edge.l{left:calc(var(--th)/-2);transform:rotateY(-90deg)}
+.edge.r{left:calc(100% - var(--th)/2);transform:rotateY(90deg)}
+
+/* conteúdo da tela do app */
+.island{position:absolute;z-index:5;left:50%;top:1.1%;transform:translateX(-50%);width:31%;height:3.6%;border-radius:999px;background:#000}
+.status{position:absolute;z-index:4;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:1.05em 2em 0 2.3em;font-weight:700;font-size:.9em}
+.status .ic{display:flex;gap:.35em;align-items:center}
+.status svg{height:.85em;width:auto;fill:#fff}
+.screen::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:4.2em;background:linear-gradient(#0a0a0b 62%,rgba(10,10,11,0));pointer-events:none}
+.scroller{position:absolute;inset:0;padding:4.4em 1.1em 2em;will-change:transform}
+.app-head{display:flex;align-items:center;gap:.6em;margin-bottom:1em}
+.app-av{width:2.3em;height:2.3em;border-radius:.7em;background:#1d1d20;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)}
+.app-av img{width:72%}
+.app-head small{display:block;color:#8d8d94;font-size:.72em}
+.app-head b{font-size:.95em}
+.app-bell{margin-left:auto;width:2em;height:2em;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.app-bell svg{width:1em;fill:none;stroke:#fff;stroke-width:2}
+.card{border-radius:1.1em;background:linear-gradient(160deg,#1b1b1e,#111113);border:1px solid rgba(255,255,255,.08);padding:1em;margin-bottom:.8em}
+.card h4{margin:0 0 .3em;font-size:.72em;font-weight:600;color:#8d8d94;letter-spacing:.04em;text-transform:uppercase}
+.bal{font-size:2em;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bal small{font-size:.5em;color:#8d8d94;font-weight:600}
+.delta{display:inline-block;margin-top:.3em;font-size:.72em;font-weight:700;padding:.2em .6em;border-radius:999px;background:rgba(217,242,227,.12);color:var(--good)}
+.mini-chart{display:block;width:100%;height:4.2em;margin-top:.6em}
+.goal{margin-top:.55em}
+.goal-top{display:flex;justify-content:space-between;font-size:.8em}
+.goal-top span:last-child{color:#8d8d94;font-variant-numeric:tabular-nums}
+.track{height:.45em;border-radius:999px;background:rgba(255,255,255,.08);margin-top:.35em;overflow:hidden}
+.track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8e8f95,#fff)}
+.tx{display:flex;align-items:center;gap:.65em;padding:.55em 0;border-top:1px solid rgba(255,255,255,.06);font-size:.82em}
+.tx:first-of-type{border-top:0}
+.tx-ic{width:2.1em;height:2.1em;border-radius:.6em;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:.95em}
+.tx-ic svg{width:1.05em;fill:none;stroke:#e6e6e8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tx > div:nth-child(2){flex:1;min-width:0}
+.tx small{display:block;color:#8d8d94;font-size:.85em}
+.tx b{font-variant-numeric:tabular-nums;font-weight:700}
+.tx b.in{color:var(--good)}
+.cat-bars{display:grid;gap:.45em;margin-top:.4em}
+.cat{display:grid;grid-template-columns:5.6em 1fr 4.6em;align-items:center;gap:.5em;font-size:.76em}
+.cat span:last-child{text-align:right;color:#a4a4aa;font-variant-numeric:tabular-nums}
+.cat .track{margin:0}
+
+/* notificações estilo iOS sobre a tela */
+.notes{position:absolute;z-index:6;left:3.5%;right:3.5%;top:5.5%;display:grid;gap:.5em;pointer-events:none}
+.note{display:flex;gap:.7em;align-items:flex-start;padding:.75em .85em;border-radius:1.25em;
+  background:rgba(58,58,62,.62);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 .6em 1.6em rgba(0,0,0,.45);font-size:.82em;opacity:0;transform:translateY(-140%) scale(.96)}
+.note-ic{flex:none;width:2.4em;height:2.4em;border-radius:.65em;background:#000;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center}
+.note-ic img{width:76%}
+.note > div:last-child{flex:1;min-width:0}
+.note .meta{display:flex;justify-content:space-between;color:#c8c8cc;font-size:.78em;letter-spacing:.02em}
+.note b{display:block;font-size:.98em;margin:.05em 0}
+.note p{color:#e4e4e6;font-size:.92em;line-height:1.3}
+
+@media (max-width:860px){
+  .stage__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:12px}
+  .captions{min-height:0}
+  .cap{position:absolute;justify-content:flex-start;gap:10px;max-width:none}
+  .cap[data-i="0"]{position:relative}
+  .cap h1{font-size:clamp(28px,7.8vw,40px)}
+  .cap h2{font-size:clamp(26px,7.4vw,36px)}
+  .cap p{font-size:14.5px;line-height:1.5}
+  .cap .actions .btn{--pad:.75em 1.1em;font-size:14px}
+  .phone-wrap{container-type:size;align-items:center;min-height:0}
+  .phone{--ph:min(96cqh, 120vw)}
+  .phone-glow{width:110%}
+}
+@media (max-width:380px){.cap .actions .btn:nth-child(2){display:none}}
+
+/* ---------- seções ---------- */
+main{position:relative;z-index:1}
+.sec{padding-block:clamp(80px,12vw,150px)}
+.sec-head{display:grid;gap:16px;max-width:46rem;margin-bottom:clamp(36px,5vw,60px)}
+.sec-title{font-size:clamp(32px,4.6vw,58px);line-height:1.05;font-weight:800}
+.lead{color:var(--ink-2);font-size:clamp(16px,1.5vw,19px);max-width:40rem}
+
+.about{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.about__statement{font:700 clamp(24px,2.9vw,38px)/1.25 var(--f-display);letter-spacing:-.02em}
+.about__statement span{color:var(--ink-3)}
+.pillars{display:grid;gap:14px}
+.pillar{padding:22px 22px 22px 24px;border-radius:22px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+.pillar svg{grid-row:span 2;width:28px;height:28px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.pillar h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.pillar p{color:var(--ink-2);font-size:15px}
+
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+.flow li{list-style:none;padding:26px 22px;border-radius:24px;display:grid;gap:12px;align-content:start;background:var(--bg-2);border:1px solid var(--line)}
+.flow .n{font:500 13px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.1em}
+.flow h3{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.flow p{color:var(--ink-2);font-size:15px}
+.flow ol,.flow{padding:0;margin:0}
+@media (max-width:960px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.flow{grid-template-columns:1fr}.about{grid-template-columns:1fr}}
+@media (max-width:860px){.about{grid-template-columns:1fr}}
+
+.charts{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.chart{border-radius:26px;padding:24px;display:grid;gap:14px;align-content:start;min-width:0}
+.chart--line{grid-column:span 7}.chart--donut{grid-column:span 5}.chart--bars{grid-column:span 12}
+.chart header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chart h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.chart .tag{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line);padding:6px 9px;border-radius:999px}
+.chart .big{font:800 clamp(28px,3.4vw,40px)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.chart .sub{color:var(--ink-2);font-size:14px}
+.chart svg{width:100%;height:auto;display:block;overflow:visible}
+.chart svg text{font-family:var(--f-mono);font-size:11px;fill:var(--ink-3)}
+.donut-wrap{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:22px;align-items:center}
+.legend{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.legend li{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.legend i{width:12px;height:12px;border-radius:4px;border:1px solid rgba(255,255,255,.25)}
+.legend span:last-child{font-family:var(--f-mono);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.bars-legend{display:flex;gap:18px;font-size:13px;color:var(--ink-2)}
+.bars-legend span{display:flex;align-items:center;gap:8px}
+.bars-legend i{width:12px;height:12px;border-radius:3px}
+.note-small{color:var(--ink-3);font-size:13px;margin-top:14px}
+@media (max-width:900px){.chart--line,.chart--donut{grid-column:span 12}}
+@media (max-width:460px){.donut-wrap{grid-template-columns:1fr;justify-items:center}.donut-wrap svg{max-width:200px}.legend{width:100%}}
+
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:26px;overflow:hidden}
+.feat{background:var(--bg);padding:28px 26px;display:grid;gap:10px;align-content:start}
+.feat svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.feat h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.feat p{color:var(--ink-2);font-size:15px}
+@media (max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.feats{grid-template-columns:1fr}}
+
+.cta{border-radius:34px;padding:clamp(36px,6vw,72px) clamp(22px,5vw,64px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;position:relative;overflow:hidden}
+.cta img.peng{position:absolute;right:-20px;bottom:-30px;width:220px;opacity:.07;pointer-events:none}
+.cta h2{font-size:clamp(30px,4vw,50px);line-height:1.05;font-weight:800}
+.cta p{color:var(--ink-2);margin-top:12px;max-width:34rem}
+.cta .actions{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:760px){.cta{grid-template-columns:1fr}}
+
+footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-block:36px calc(36px + env(safe-area-inset-bottom,0px))}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:var(--ink-3);font-size:14px}
+.foot img{height:34px;width:auto}
+
+/* aviso flutuante */
+.toast{position:fixed;z-index:120;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translate(-50%,20px);
+  padding:14px 20px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s, transform .3s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* animação de entrada das seções (estado de repouso é visível) */
+.reveal.pre{opacity:0;transform:translateY(24px)}
+.reveal{transition:opacity .9s cubic-bezier(.2,.8,.2,1), transform .9s cubic-bezier(.2,.8,.2,1)}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+<!-- ARTIFACT-HEAD-END -->
+</head>
+<body>
+<!-- ARTIFACT-BODY-START -->
+
+<!-- Tela de carregamento -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="Carregando Plazza">
+  <div class="loader__inner">
+    <img class="loader__peng" src="assets/pinguim.png" alt="" width="713" height="550">
+    <div class="loader__word" aria-hidden="true">PLAZZA</div>
+    <div class="loader__bar glass"><div class="loader__fill" id="loaderFill"></div></div>
+    <div class="loader__pct" id="loaderPct">0%</div>
+  </div>
+</div>
+
+<div class="ambient" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="wv" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    </defs>
+    <g>
+      <path d="M-100 210 C 260 90, 560 360, 900 250 S 1400 120, 1600 260" stroke="url(#wv)" stroke-width="1.4"/>
+      <path d="M-100 560 C 300 430, 640 700, 980 560 S 1380 420, 1600 600" stroke="url(#wv)" stroke-width="1.2"/>
+      <path d="M-100 760 C 360 680, 700 900, 1100 780 S 1450 700, 1600 820" stroke="url(#wv)" stroke-width="1"/>
+    </g>
+  </svg>
+</div>
+
+<!-- Navegação -->
+<nav class="nav" aria-label="Principal">
+  <div class="nav__bar glass">
+    <a class="nav__brand" href="#topo" aria-label="Plazza Fintech, início">
+      <img src="assets/pinguim.png" alt="" width="713" height="550"><span>PLAZZA</span>
+    </a>
+    <div class="nav__links">
+      <a href="#sobre">Quem somos</a>
+      <a href="#como">Como funciona</a>
+      <a href="#graficos">Gráficos</a>
+      <a href="#recursos">Recursos</a>
+    </div>
+    <a class="btn" href="#entrar" data-soon>Entrar
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- Palco: celular animado pelo scroll -->
+<section class="stage" id="topo" aria-label="Apresentação">
+  <div class="wrap stage__grid">
+    <div class="captions">
+      <div class="cap" data-i="0">
+        <div class="eyebrow">Plazza Fintech</div>
+        <h1>Seu dinheiro em ordem, <em>sem complicação.</em></h1>
+        <p>A Plazza reúne suas entradas, gastos e metas em um só lugar e mostra, em gráficos claros, para onde vai cada real.</p>
+        <div class="actions">
+          <a class="btn btn--solid" href="#criar" data-soon>Criar minha conta</a>
+          <a class="btn" href="#sobre">Conhecer a Plazza</a>
+        </div>
+      </div>
+      <div class="cap" data-i="1">
+        <div class="eyebrow">Visão geral</div>
+        <h2>O mês inteiro <em>em uma tela.</em></h2>
+        <p>Saldo, contas da casa e cartões juntos. Você abre o app e já sabe quanto entrou, quanto saiu e quanto ainda pode gastar.</p>
+      </div>
+      <div class="cap" data-i="2">
+        <div class="eyebrow">Avisos</div>
+        <h2>Lembretes <em>antes do vencimento.</em></h2>
+        <p>Conta que vence amanhã, dinheiro que entrou, gasto acima do limite da categoria. A Plazza avisa antes de virar juros.</p>
+      </div>
+      <div class="cap" data-i="3">
+        <div class="eyebrow">Gráficos</div>
+        <h2>Cada gasto <em>com categoria.</em></h2>
+        <p>Mercado, moradia, transporte, lazer. Os gráficos mostram onde dá para economizar sem cortar o que importa para você.</p>
+      </div>
+      <div class="cap" data-i="4">
+        <div class="eyebrow">Metas</div>
+        <h2>Metas que <em>saem do papel.</em></h2>
+        <p>Defina quanto quer guardar e até quando. A Plazza calcula o valor por mês e mostra quanto falta, sem planilha.</p>
+      </div>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone-glow"></div>
+      <div class="phone" id="phone" aria-label="Celular mostrando o aplicativo Plazza" role="img">
+        <div class="edge l"></div><div class="edge r"></div>
+        <div class="face back">
+          <div class="back__cam"><div class="lens l1"></div><div class="lens l2"></div><div class="lens l3"></div><div class="flash"></div><div class="mic"></div></div>
+          <img class="back__logo" src="assets/pinguim.png" alt="">
+          <div class="back__word">PLAZZA</div>
+        </div>
+        <div class="face front">
+          <div class="bezel">
+            <div class="screen">
+              <div class="island"></div>
+              <div class="status"><span>9:41</span>
+                <span class="ic">
+                  <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+                  <svg viewBox="0 0 26 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5"/><rect x="23.5" y="4" width="2" height="4" rx="1" fill-opacity=".5"/></svg>
+                </span>
+              </div>
+
+              <div class="notes" id="notes">
+                <div class="note"><div class="note-ic"><img src="assets/pinguim.png" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>agora</span></div><b>Conta de luz vence amanhã</b><p>R$ 186,40 · deixe separado no saldo de hoje.</p></div></div>
+                <div class="note"><div class="note-ic"><img src="assets/pinguim.png" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>2 min</span></div><b>Entrada registrada</b><p>Salário de R$ 5.200,00 já está no seu saldo.</p></div></div>
+                <div class="note"><div class="note-ic"><img src="assets/pinguim.png" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>1 h</span></div><b>Lazer chegou a 90% do limite</b><p>Restam R$ 48,00 para esta categoria no mês.</p></div></div>
+              </div>
+
+              <div class="scroller" id="scroller">
+                <div class="app-head">
+                  <div class="app-av"><img src="assets/pinguim.png" alt=""></div>
+                  <div><small>Bom dia</small><b>Seu resumo de novembro</b></div>
+                  <div class="app-bell"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
+                </div>
+                <div class="card">
+                  <h4>Saldo disponível</h4>
+                  <div class="bal">R$ 8.420<small>,35</small></div>
+                  <span class="delta">+12% que outubro</span>
+                  <svg class="mini-chart" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
+                    <defs><linearGradient id="mc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+                    <path d="M0 48 L33 40 L66 44 L100 30 L133 24 L166 26 L200 10 L200 60 L0 60Z" fill="url(#mc)"/>
+                    <path d="M0 48 L33 40 L66 44 L100 30 L133 24 L166 26 L200 10" fill="none" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>
+                  </svg>
+                </div>
+                <div class="card">
+                  <h4>Últimas movimentações</h4>
+                  <div class="tx"><div class="tx-ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12l7-7 7 7"/></svg></div><div>Salário<small>Hoje · Entrada</small></div><b class="in">+R$ 5.200,00</b></div>
+                  <div class="tx"><div class="tx-ic"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg></div><div>Mercado<small>Ontem · Alimentação</small></div><b>−R$ 214,90</b></div>
+                  <div class="tx"><div class="tx-ic"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div>Energia elétrica<small>28 nov · Moradia</small></div><b>−R$ 186,40</b></div>
+                  <div class="tx"><div class="tx-ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="m10 9 5 3-5 3z"/></svg></div><div>Streaming<small>27 nov · Lazer</small></div><b>−R$ 39,90</b></div>
+                </div>
+                <div class="card">
+                  <h4>Gastos por categoria</h4>
+                  <div class="cat-bars">
+                    <div class="cat"><span>Moradia</span><div class="track"><i style="width:100%"></i></div><span>R$ 1.650</span></div>
+                    <div class="cat"><span>Alimentação</span><div class="track"><i style="width:63%"></i></div><span>R$ 1.040</span></div>
+                    <div class="cat"><span>Transporte</span><div class="track"><i style="width:34%"></i></div><span>R$ 560</span></div>
+                    <div class="cat"><span>Lazer</span><div class="track"><i style="width:26%"></i></div><span>R$ 432</span></div>
+                    <div class="cat"><span>Saúde</span><div class="track"><i style="width:19%"></i></div><span>R$ 318</span></div>
+                  </div>
+                </div>
+                <div class="card">
+                  <h4>Metas</h4>
+                  <div class="goal"><div class="goal-top"><span>Viagem de férias</span><span>R$ 4.080 de 6.000</span></div><div class="track"><i style="width:68%"></i></div></div>
+                  <div class="goal"><div class="goal-top"><span>Reserva de emergência</span><span>R$ 7.200 de 16.000</span></div><div class="track"><i style="width:45%"></i></div></div>
+                  <div class="goal"><div class="goal-top"><span>Notebook novo</span><span>R$ 1.900 de 4.500</span></div><div class="track"><i style="width:42%"></i></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <!-- Quem somos -->
+  <section class="sec" id="sobre">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Quem somos</div>
+        <h2 class="sec-title">Uma fintech feita para <em>organizar</em>, não para complicar.</h2>
+      </div>
+      <div class="about">
+        <p class="about__statement reveal">A Plazza nasceu para ajudar pessoas a entenderem o próprio dinheiro. <span>Juntamos entradas, gastos e metas em um painel simples, para que cada decisão seja tomada com informação, e não no susto do fim do mês.</span></p>
+        <div class="pillars">
+          <div class="pillar glass reveal">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <h3>Clareza todo dia</h3>
+            <p>Você vê o saldo real do mês, já descontando as contas que ainda vão vencer.</p>
+          </div>
+          <div class="pillar glass reveal">
+            <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>
+            <h3>Planejamento sem planilha</h3>
+            <p>Limites por categoria e metas com prazo, calculados para você.</p>
+          </div>
+          <div class="pillar glass reveal">
+            <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+            <h3>Seus dados com você</h3>
+            <p>Suas informações financeiras servem para organizar a sua vida, e só isso.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Como funciona -->
+  <section class="sec" id="como">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Como ajudamos você</div>
+        <h2 class="sec-title">Quatro passos para sair do aperto <em>e entrar no controle.</em></h2>
+        <p class="lead">Organizar as finanças é um hábito. A Plazza divide esse hábito em passos curtos que cabem na sua rotina.</p>
+      </div>
+      <ol class="flow">
+        <li class="reveal"><span class="n">PASSO 01</span><h3>Crie sua conta</h3><p>Leva poucos minutos. Você informa sua renda e as contas fixas da casa.</p></li>
+        <li class="reveal"><span class="n">PASSO 02</span><h3>Registre o dia a dia</h3><p>Cada entrada e cada gasto ganha uma categoria, como mercado, transporte ou lazer.</p></li>
+        <li class="reveal"><span class="n">PASSO 03</span><h3>Defina limites e metas</h3><p>Escolha quanto pode gastar por categoria e quanto quer guardar até uma data.</p></li>
+        <li class="reveal"><span class="n">PASSO 04</span><h3>Acompanhe pelos gráficos</h3><p>Veja a evolução do saldo, compare os meses e ajuste o plano com calma.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Gráficos -->
+  <section class="sec" id="graficos">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Gráficos</div>
+        <h2 class="sec-title">Seu dinheiro, <em>desenhado com clareza.</em></h2>
+        <p class="lead">É assim que a Plazza mostra a sua vida financeira depois que você cria a conta. Os números abaixo são um exemplo.</p>
+      </div>
+      <div class="charts">
+        <article class="chart chart--line glass reveal">
+          <header><h3>Evolução do saldo</h3><span class="tag">Exemplo</span></header>
+          <div><div class="big mono" id="lineBig">R$ 3.910</div><div class="sub">guardados em novembro, <b>+82%</b> desde junho</div></div>
+          <svg id="lineChart" role="img" aria-label="Gráfico de linha: saldo guardado de junho a novembro, de R$ 2.150 a R$ 3.910"></svg>
+        </article>
+        <article class="chart chart--donut glass reveal">
+          <header><h3>Para onde foi o dinheiro</h3><span class="tag">Exemplo</span></header>
+          <div class="donut-wrap">
+            <svg id="donutChart" viewBox="0 0 180 180" role="img" aria-label="Gráfico de rosca dos gastos de novembro por categoria"></svg>
+            <ul class="legend" id="donutLegend"></ul>
+          </div>
+        </article>
+        <article class="chart chart--bars glass reveal">
+          <header>
+            <h3>Entradas e saídas por mês</h3>
+            <div class="bars-legend"><span><i style="background:#f4f4f5"></i>Entradas</span><span><i style="background:#6b6b72"></i>Saídas</span></div>
+          </header>
+          <svg id="barChart" role="img" aria-label="Gráfico de barras com entradas e saídas de junho a novembro"></svg>
+        </article>
+      </div>
+      <p class="note-small">Valores ilustrativos. Dentro da conta, os gráficos usam os seus próprios dados.</p>
+    </div>
+  </section>
+
+  <!-- Recursos -->
+  <section class="sec" id="recursos">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Recursos</div>
+        <h2 class="sec-title">Tudo o que você precisa <em>para fechar o mês no azul.</em></h2>
+      </div>
+      <div class="feats reveal">
+        <div class="feat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg><h3>Calendário de contas</h3><p>Todas as contas fixas com data de vencimento e aviso um dia antes.</p></div>
+        <div class="feat"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg><h3>Orçamento por categoria</h3><p>Limite mensal para mercado, lazer, transporte e o que mais você quiser.</p></div>
+        <div class="feat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><h3>Metas com prazo</h3><p>A Plazza divide o valor da meta pelos meses que faltam e acompanha cada depósito.</p></div>
+        <div class="feat"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Relatório do mês</h3><p>Um resumo com o que entrou, o que saiu e as categorias que mais pesaram.</p></div>
+        <div class="feat"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><h3>Alertas inteligentes</h3><p>Aviso quando um gasto foge do seu padrão ou uma categoria chega perto do limite.</p></div>
+        <div class="feat"><svg viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg><h3>Comparação entre meses</h3><p>Veja se este mês está melhor que o anterior e o que mudou.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chamada final -->
+  <section class="sec" id="comecar" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta glass reveal">
+        <img class="peng" src="assets/pinguim.png" alt="">
+        <div>
+          <h2>Pronto para colocar <br>a casa em ordem?</h2>
+          <p>Crie sua conta e monte o seu primeiro orçamento em poucos minutos.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn--solid" href="#criar" data-soon>Criar minha conta</a>
+          <a class="btn" href="#entrar" data-soon>Entrar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img src="assets/logo.png" alt="Plazza Fintech" width="1532" height="550">
+    <span>© 2026 Plazza Fintech. Organização financeira para o dia a dia.</span>
+  </div>
+</footer>
+
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- tela de carregamento ---------- */
+  var loader = document.getElementById('loader'), fill = document.getElementById('loaderFill'), pct = document.getElementById('loaderPct');
+  var start = performance.now(), minTime = reduce ? 300 : 2200, loaded = document.readyState === 'complete', p = 0, done = false;
+  window.addEventListener('load', function(){ loaded = true; });
+  function tick(now){
+    var t = Math.min(1, (now - start) / minTime);
+    var target = loaded ? t : Math.min(t, .9);
+    p += (target - p) * .12;
+    if (loaded && t >= 1 && p > .995) p = 1;
+    fill.style.width = (p * 100).toFixed(1) + '%';
+    pct.textContent = Math.round(p * 100) + '%';
+    if (p < 1) requestAnimationFrame(tick); else finish();
+  }
+  function finish(){
+    if (done) return; done = true;
+    loader.classList.add('is-done');
+    document.documentElement.classList.add('ready');
+    setTimeout(function(){ loader.hidden = true; }, 950);
+    intro();
+  }
+  requestAnimationFrame(tick);
+  setTimeout(function(){ loaded = true; }, 6000); /* não prende a pessoa se algo demorar */
+
+  /* ---------- aviso "em breve" ---------- */
+  var toast = document.getElementById('toast'), tt;
+  document.querySelectorAll('[data-soon]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      e.preventDefault();
+      toast.textContent = 'O cadastro e o acesso chegam na próxima etapa do site.';
+      toast.classList.add('show'); clearTimeout(tt);
+      tt = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+    });
+  });
+
+  /* ---------- celular ---------- */
+  var phone = document.getElementById('phone');
+  var notes = Array.prototype.slice.call(document.querySelectorAll('.note'));
+  var scroller = document.getElementById('scroller');
+  var caps = Array.prototype.slice.call(document.querySelectorAll('.cap'));
+  var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+
+  // indicador de passos em cada legenda
+  caps.forEach(function(c, i){
+    var s = document.createElement('div'); s.className = 'steps'; s.setAttribute('aria-hidden','true');
+    for (var k = 0; k < caps.length; k++){ var d = document.createElement('i'); if (k === i) d.className = 'on'; s.appendChild(d); }
+    c.appendChild(s);
+  });
+
+  function staticPhone(){
+    // sem animação: aparelho de frente, notificações visíveis
+    phone.style.transform = 'rotateY(-14deg) rotateX(4deg)';
+    notes.forEach(function(n){ n.style.opacity = 1; n.style.transform = 'none'; });
+  }
+
+  function intro(){
+    if (!hasGsap || reduce) return;
+    gsap.from(phone, {y: 60, opacity: 0, duration: 1.4, ease: 'expo.out', delay: .15});
+    gsap.from('.cap[data-i="0"] > *', {y: 26, opacity: 0, duration: 1, ease: 'expo.out', stagger: .08, delay: .25});
+    gsap.from('.nav__bar', {y: -30, opacity: 0, duration: 1, ease: 'expo.out', delay: .1});
+  }
+
+  if (!hasGsap || reduce){ staticPhone(); }
+  else {
+    gsap.registerPlugin(ScrollTrigger);
+    // movimento contínuo leve antes do scroll
+    var idle = gsap.to(phone, {rotateZ: -1, y: -8, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1});
+
+    var shown = 0;
+    function showCap(i){
+      if (i === shown) return;
+      var prev = caps[shown], next = caps[i], dir = i > shown ? 1 : -1;
+      gsap.to(prev, {autoAlpha: 0, y: -24 * dir, duration: .45, ease: 'power2.in', overwrite: true});
+      gsap.fromTo(next, {autoAlpha: 0, y: 24 * dir}, {autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out', delay: .15, overwrite: true});
+      shown = i;
+    }
+
+    function scrollDist(){
+      var screen = scroller.parentElement;
+      return Math.max(0, scroller.scrollHeight - screen.clientHeight + 10);
+    }
+
+    var tl = gsap.timeline({
+      defaults: {ease: 'none'},
+      scrollTrigger: {
+        trigger: '.stage', start: 'top top', end: '+=420%', pin: true, scrub: .9, anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: function(self){
+          var pr = self.progress;
+          showCap(pr < .1 ? 0 : pr < .36 ? 1 : pr < .6 ? 2 : pr < .82 ? 3 : 4);
+          if (pr > .01) idle.pause(); else idle.play();
+        }
+      }
+    });
+    // 1) gira das costas para a frente
+    tl.to(phone, {rotateY: 0, rotateX: 0, rotateZ: 0, scale: 1.02, duration: 2.2, ease: 'power2.inOut'})
+    // 2) notificações descem uma a uma
+      .to(notes, {opacity: 1, y: 0, scale: 1, duration: .7, stagger: .55, ease: 'back.out(1.4)'}, '+=.3')
+      .to(phone, {rotateY: -8, rotateX: 3, duration: 1.6, ease: 'sine.inOut'}, '<')
+    // 3) notificações somem, a tela rola até os gráficos
+      .to(notes, {opacity: 0, y: -30, duration: .5, stagger: .1}, '+=.4')
+      .to(scroller, {y: function(){ return -scrollDist() * .62; }, duration: 1.8, ease: 'power1.inOut'}, '<.2')
+      .to(phone, {rotateY: 10, rotateX: -2, duration: 1.8, ease: 'sine.inOut'}, '<')
+    // 4) desce até as metas e o aparelho volta a ficar reto
+      .to(scroller, {y: function(){ return -scrollDist(); }, duration: 1.4, ease: 'power1.inOut'})
+      .to(phone, {rotateY: 0, rotateX: 0, scale: 1, duration: 1.4, ease: 'sine.inOut'}, '<')
+      .to({}, {duration: .5});
+  }
+
+  /* ---------- entrada das seções ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.remove('pre'); io.unobserve(en.target); }
+      });
+    }, {rootMargin: '0px 0px -8% 0px'});
+    reveals.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.top > window.innerHeight){ el.classList.add('pre'); io.observe(el); }
+    });
+  }
+
+  /* ---------- gráficos (SVG desenhado em escala) ---------- */
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function brl(v){ return 'R$ ' + v.toLocaleString('pt-BR'); }
+  var months = ['Jun','Jul','Ago','Set','Out','Nov'];
+
+  // linha: saldo guardado
+  (function(){
+    var data = [2150, 2480, 2310, 2920, 3380, 3910];
+    var svg = document.getElementById('lineChart');
+    var W = 600, H = 240, m = {t: 16, r: 18, b: 28, l: 52};
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var min = 0, max = 4000, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    function x(i){ return m.l + iw * i / (data.length - 1); }
+    function y(v){ return m.t + ih * (1 - (v - min) / (max - min)); }
+    var defs = el('defs', {}, svg), g = el('linearGradient', {id: 'lg', x1: 0, y1: 0, x2: 0, y2: 1}, defs);
+    el('stop', {offset: 0, 'stop-color': '#ffffff', 'stop-opacity': .28}, g);
+    el('stop', {offset: 1, 'stop-color': '#ffffff', 'stop-opacity': 0}, g);
+    [0, 1000, 2000, 3000, 4000].forEach(function(v){
+      el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'rgba(255,255,255,.08)', 'stroke-dasharray': v ? '3 5' : '0'}, svg);
+      var t = el('text', {x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end'}, svg); t.textContent = v ? (v / 1000) + ' mil' : '0';
+    });
+    months.forEach(function(mo, i){ var t = el('text', {x: x(i), y: H - 6, 'text-anchor': 'middle'}, svg); t.textContent = mo; });
+    var d = data.map(function(v, i){ return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); }).join(' ');
+    el('path', {d: d + ' L' + x(data.length - 1) + ' ' + y(0) + ' L' + x(0) + ' ' + y(0) + 'Z', fill: 'url(#lg)'}, svg);
+    var line = el('path', {d: d, fill: 'none', stroke: '#f4f4f5', 'stroke-width': 2.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, svg);
+    data.forEach(function(v, i){
+      var last = i === data.length - 1;
+      el('circle', {cx: x(i), cy: y(v), r: last ? 6 : 3.2, fill: last ? '#f4f4f5' : '#050506', stroke: '#f4f4f5', 'stroke-width': 2}, svg);
+    });
+    var lt = el('text', {x: x(5) - 10, y: y(data[5]) - 14, 'text-anchor': 'end', style: 'fill:#f4f4f5;font-size:12px'}, svg); lt.textContent = brl(data[5]);
+    drawOnView(svg, function(){
+      var L = line.getTotalLength(); line.style.strokeDasharray = L; line.style.strokeDashoffset = L;
+      line.getBoundingClientRect(); line.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)'; line.style.strokeDashoffset = 0;
+    });
+  })();
+
+  // rosca: gastos por categoria
+  (function(){
+    var data = [
+      {k: 'Moradia', v: 1650, c: '#f4f4f5'},
+      {k: 'Alimentação', v: 1040, c: '#c4c4c9'},
+      {k: 'Transporte', v: 560, c: '#97979e'},
+      {k: 'Lazer', v: 432, c: '#6e6e75'},
+      {k: 'Saúde', v: 318, c: '#4a4a50'},
+      {k: 'Outros', v: 300, c: '#2c2c30'}
+    ];
+    var total = data.reduce(function(s, d){ return s + d.v; }, 0);
+    var svg = document.getElementById('donutChart'), cx = 90, cy = 90, r = 68, sw = 22, C = 2 * Math.PI * r, acc = 0, gap = 2;
+    var arcs = [];
+    data.forEach(function(d){
+      var len = d.v / total * C;
+      var a = el('circle', {cx: cx, cy: cy, r: r, fill: 'none', stroke: d.c, 'stroke-width': sw,
+        'stroke-dasharray': Math.max(0, len - gap) + ' ' + (C - len + gap), 'stroke-dashoffset': -acc, transform: 'rotate(-90 90 90)'}, svg);
+      arcs.push(a); acc += len;
+    });
+    var t1 = el('text', {x: cx, y: cy - 4, 'text-anchor': 'middle', style: 'fill:#f4f4f5;font-size:17px;font-weight:600'}, svg); t1.textContent = brl(total);
+    var t2 = el('text', {x: cx, y: cy + 15, 'text-anchor': 'middle'}, svg); t2.textContent = 'em novembro';
+    var ul = document.getElementById('donutLegend');
+    data.forEach(function(d){
+      var li = document.createElement('li');
+      li.innerHTML = '<i style="background:' + d.c + '"></i><span>' + d.k + '</span><span>' + Math.round(d.v / total * 100) + '%</span>';
+      ul.appendChild(li);
+    });
+    drawOnView(svg, function(){
+      svg.style.transition = 'none'; svg.style.transform = 'rotate(-30deg) scale(.92)'; svg.style.opacity = '.3';
+      svg.getBoundingClientRect();
+      svg.style.transition = 'transform 1.2s cubic-bezier(.2,.8,.2,1), opacity 1.2s'; svg.style.transform = 'none'; svg.style.opacity = '1';
+    });
+  })();
+
+  // barras: entradas x saídas
+  (function(){
+    var inc = [5200, 5200, 5450, 5200, 5600, 5200], out = [4870, 4870, 5620, 4590, 5140, 4300];
+    var svg = document.getElementById('barChart');
+    var W = 1100, H = 280, m = {t: 18, r: 10, b: 30, l: 56};
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    var max = 6000, iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / months.length, bw = Math.min(46, band * .26);
+    function y(v){ return m.t + ih * (1 - v / max); }
+    [0, 2000, 4000, 6000].forEach(function(v){
+      el('line', {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: 'rgba(255,255,255,.08)', 'stroke-dasharray': v ? '3 5' : '0'}, svg);
+      var t = el('text', {x: m.l - 10, y: y(v) + 4, 'text-anchor': 'end'}, svg); t.textContent = v ? (v / 1000) + ' mil' : '0';
+    });
+    var rects = [];
+    months.forEach(function(mo, i){
+      var cxm = m.l + band * i + band / 2;
+      var a = el('rect', {x: cxm - bw - 3, y: y(inc[i]), width: bw, height: y(0) - y(inc[i]), rx: 6, fill: '#f4f4f5'}, svg);
+      var b = el('rect', {x: cxm + 3, y: y(out[i]), width: bw, height: y(0) - y(out[i]), rx: 6, fill: '#6b6b72'}, svg);
+      rects.push(a, b);
+      var t = el('text', {x: cxm, y: H - 8, 'text-anchor': 'middle'}, svg); t.textContent = mo;
+      var diff = inc[i] - out[i];
+      var lab = el('text', {x: cxm, y: Math.min(y(inc[i]), y(out[i])) - 8, 'text-anchor': 'middle', style: 'fill:' + (diff >= 0 ? '#d9f2e3' : '#f2cfcf')}, svg);
+      lab.textContent = (diff >= 0 ? '+' : '−') + Math.abs(diff).toLocaleString('pt-BR');
+    });
+    drawOnView(svg, function(){
+      rects.forEach(function(r, i){
+        r.style.transformBox = 'fill-box'; r.style.transformOrigin = '50% 100%';
+        r.style.transition = 'none'; r.style.transform = 'scaleY(0)';
+        r.getBoundingClientRect();
+        r.style.transition = 'transform .9s cubic-bezier(.2,.8,.2,1) ' + (i * .05) + 's'; r.style.transform = 'scaleY(1)';
+      });
+    });
+  })();
+
+  // anima quando o gráfico aparece; o desenho já está completo antes disso
+  function drawOnView(node, fn){
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var r = node.getBoundingClientRect();
+    if (r.top < window.innerHeight) return;
+    var o = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ o.disconnect(); fn(); } }, {threshold: .35});
+    o.observe(node);
+  }
+
+  if (hasGsap) window.addEventListener('load', function(){ ScrollTrigger.refresh(); });
+})();
+</script>
+<!-- ARTIFACT-BODY-END -->
+</body>
+</html>
