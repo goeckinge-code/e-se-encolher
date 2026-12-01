@@ -87,14 +87,12 @@ p{margin:0}
 /* ---------- tela de carregamento ---------- */
 .loader{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;
   padding-left:var(--gutter);padding-right:var(--gutter-r)}
-.loader__inner{display:grid;justify-items:center;gap:22px;width:min(320px,80vw)}
-.loader__peng{width:min(190px,46vw);filter:drop-shadow(0 10px 40px rgba(255,255,255,.12))}
-@media (prefers-reduced-motion:no-preference){.loader__peng{animation:bob 2.4s ease-in-out infinite}}
-@keyframes bob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.loader__snow{position:absolute;inset:0;width:100%;height:100%}
+.loader__inner{position:relative;display:grid;justify-items:center;gap:18px;width:min(380px,88vw)}
+.loader__peng{width:min(230px,56vw);height:auto;filter:drop-shadow(0 12px 40px rgba(255,255,255,.14))}
 .loader__word{font:800 clamp(28px,7vw,40px)/1 var(--f-display);letter-spacing:.42em;margin-right:-.42em}
-.loader__bar{width:100%;height:10px;border-radius:999px;padding:2px;overflow:hidden}
-.loader__fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#9a9ba1,#ffffff);box-shadow:0 0 14px rgba(255,255,255,.45);transition:width .2s linear}
-.loader__pct{font:500 12px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.12em}
+.loader__track{width:100%;height:96px;display:block}
+.loader__pct{font:500 12px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.12em;margin-top:-6px}
 .loader.is-done{animation:loaderOut .9s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes loaderOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 
@@ -132,43 +130,32 @@ p{margin:0}
 .steps i.on{background:var(--ink);width:36px}
 
 .phone-wrap{position:relative;display:grid;place-items:center;height:100%;perspective:1800px}
+#slabs{position:absolute;inset:0;transform-style:preserve-3d}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
 .phone-glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side, rgba(255,255,255,.18), transparent);filter:blur(10px)}
 
 /* aparelho 3D: a altura define tudo, o resto é proporcional */
-.phone{--ph:min(78svh, 680px);--th:calc(var(--ph) * .024);
-  position:relative;height:var(--ph);aspect-ratio:.486;max-width:100%;
-  transform-style:preserve-3d;transform:rotateY(160deg) rotateX(6deg) rotateZ(-4deg);will-change:transform}
-.face{position:absolute;inset:0;border-radius:calc(var(--ph)*.085);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.front{transform:translateZ(calc(var(--th)/2));
-  background:linear-gradient(135deg,var(--metal-1),var(--metal-3) 45%,var(--metal-1) 60%,var(--metal-2));
-  padding:calc(var(--ph)*.007);box-shadow:0 40px 80px rgba(0,0,0,.6)}
-.bezel{width:100%;height:100%;border-radius:calc(var(--ph)*.079);background:#000;padding:calc(var(--ph)*.011)}
-.screen{position:relative;width:100%;height:100%;border-radius:calc(var(--ph)*.07);overflow:hidden;background:#0a0a0b;
+/* frente e costas são as fotos de referência; a espessura é uma pilha de camadas com o mesmo contorno,
+   então nada passa da borda arredondada em nenhum ângulo */
+.phone{--ph:min(78svh, 680px);--th:calc(var(--ph) * .05);--rad:17.3% / 8.4%;
+  position:relative;height:var(--ph);aspect-ratio:416 / 860;max-width:100%;
+  transform-style:preserve-3d;transform:rotateY(162deg) rotateX(5deg) rotateZ(-3deg);will-change:transform}
+.face,.slab{position:absolute;inset:0;border-radius:var(--rad)}
+.face{backface-visibility:hidden;-webkit-backface-visibility:hidden;background-size:100% 100%;background-repeat:no-repeat}
+.front{background-image:url("assets/phone-front.png");transform:translateZ(calc(var(--th) / 2 + .5px))}
+.back{background-image:url("assets/phone-back.png");transform:rotateY(180deg) translateZ(calc(var(--th) / 2 + .5px))}
+.slab{transform:translateZ(var(--z));background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.phone-shadow{position:absolute;left:12%;right:12%;bottom:-5%;height:7%;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(18px);transform:translateZ(calc(var(--th) * -3))}
+.bezel{position:absolute;left:4.4%;right:4.4%;top:2.2%;bottom:2.2%}
+.screen{position:relative;width:100%;height:100%;border-radius:14.6% / 6.9%;overflow:hidden;background:#000;
   font-size:calc(var(--ph) / 48);color:#f2f2f3;font-family:var(--f-body);line-height:1.35}
-.back{transform:rotateY(180deg) translateZ(calc(var(--th)/2));overflow:hidden;
-  background:linear-gradient(160deg,#f3f4f6 0%,#d3d4d8 40%,#e9eaed 62%,#c3c4c9 100%);
-  box-shadow:inset 0 0 0 calc(var(--ph)*.006) #a9abb1, 0 40px 80px rgba(0,0,0,.6)}
-.back__cam{position:absolute;left:6%;top:3.2%;width:46%;aspect-ratio:1;border-radius:22%;
-  background:linear-gradient(145deg,#e6e7ea,#c7c8cd);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8), 0 4px 10px rgba(0,0,0,.18)}
-.lens{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle at 40% 35%,#3b3f52 0 8%,#0b0c10 20% 52%,#2b2d33 54%,#d9dadf 60%,#9fa1a7 72%,#e8e9ec 80%);
-  box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.lens.l1{left:6%;top:6%}.lens.l2{left:6%;bottom:6%}.lens.l3{right:10%;top:30%}
-.flash{position:absolute;right:12%;top:8%;width:14%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff8e6,#e0d9c7)}
-.mic{position:absolute;right:16%;bottom:14%;width:9%;aspect-ratio:1;border-radius:50%;background:#2a2b2f}
-.back__logo{position:absolute;left:50%;top:56%;width:34%;transform:translate(-50%,-50%);filter:brightness(.62) contrast(1.1);opacity:.55}
-.back__word{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:800 calc(var(--ph)*.022)/1 var(--f-display);letter-spacing:.4em;color:#9c9ea4}
-.edge{position:absolute;top:calc(var(--ph)*.06);bottom:calc(var(--ph)*.06);width:var(--th);
-  background:linear-gradient(90deg,#8c8e94,#f1f2f4 45%,#a3a5ab)}
-.edge.l{left:calc(var(--th)/-2);transform:rotateY(-90deg)}
-.edge.r{left:calc(100% - var(--th)/2);transform:rotateY(90deg)}
 
 /* conteúdo da tela do app */
 .island{position:absolute;z-index:5;left:50%;top:1.1%;transform:translateX(-50%);width:31%;height:3.6%;border-radius:999px;background:#000}
 .status{position:absolute;z-index:4;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:1.05em 2em 0 2.3em;font-weight:700;font-size:.9em}
 .status .ic{display:flex;gap:.35em;align-items:center}
 .status svg{height:.85em;width:auto;fill:#fff}
-.screen::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:4.2em;background:linear-gradient(#0a0a0b 62%,rgba(10,10,11,0));pointer-events:none}
+.screen::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:4.2em;background:linear-gradient(#000 62%,rgba(0,0,0,0));pointer-events:none}
 .scroller{position:absolute;inset:0;padding:4.4em 1.1em 2em;will-change:transform}
 .app-head{display:flex;align-items:center;gap:.6em;margin-bottom:1em}
 .app-av{width:2.3em;height:2.3em;border-radius:.7em;background:#1d1d20;display:grid;place-items:center;border:1px solid rgba(255,255,255,.12)}
@@ -202,16 +189,25 @@ p{margin:0}
 .cat .track{margin:0}
 
 /* notificações estilo iOS sobre a tela */
-.notes{position:absolute;z-index:6;left:3.5%;right:3.5%;top:5.5%;display:grid;gap:.5em;pointer-events:none}
-.note{display:flex;gap:.7em;align-items:flex-start;padding:.75em .85em;border-radius:1.25em;
-  background:rgba(58,58,62,.62);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
-  border:1px solid rgba(255,255,255,.14);box-shadow:0 .6em 1.6em rgba(0,0,0,.45);font-size:.82em;opacity:0;transform:translateY(-140%) scale(.96)}
-.note-ic{flex:none;width:2.4em;height:2.4em;border-radius:.65em;background:#000;border:1px solid rgba(255,255,255,.2);display:grid;place-items:center}
-.note-ic img{width:76%}
-.note > div:last-child{flex:1;min-width:0}
-.note .meta{display:flex;justify-content:space-between;color:#c8c8cc;font-size:.78em;letter-spacing:.02em}
-.note b{display:block;font-size:.98em;margin:.05em 0}
-.note p{color:#e4e4e6;font-size:.92em;line-height:1.3}
+/* notificações em bolha de vidro (brilho no topo, borda clara, fundo bem transparente) */
+.notes{position:absolute;z-index:6;left:3.2%;right:3.2%;top:5.8%;display:grid;gap:.55em;pointer-events:none}
+.note{position:relative;overflow:hidden;display:flex;gap:.7em;align-items:center;padding:.8em .95em;border-radius:1.9em;
+  background:linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.08) 48%, rgba(255,255,255,.03) 52%, rgba(255,255,255,.14) 100%);
+  -webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.08);backdrop-filter:blur(10px) saturate(190%) brightness(1.08);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.85), inset 0 -.5em 1em rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.08), 0 .7em 1.8em rgba(0,0,0,.4);
+  font-size:.82em;opacity:0;transform:translateY(-60%) scale(.55);text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.note::before{content:"";position:absolute;left:5%;right:5%;top:2px;height:46%;border-radius:1.7em 1.7em 50% 50% / 1.7em 1.7em 70% 70%;
+  background:linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.05));pointer-events:none}
+.note-ic{position:relative;flex:none;width:2.6em;height:2.6em;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 30%, #4a4b52, #0b0b0d 70%);border:1px solid rgba(255,255,255,.55);
+  box-shadow:inset 0 -.25em .5em rgba(255,255,255,.18), 0 .2em .5em rgba(0,0,0,.4)}
+.note-ic::before{content:"";position:absolute;left:14%;right:14%;top:5%;height:42%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0))}
+.note-ic img{width:70%;position:relative}
+.note > div:last-child{position:relative;flex:1;min-width:0}
+.note .meta{display:flex;justify-content:space-between;color:rgba(255,255,255,.82);font-size:.76em;letter-spacing:.04em;font-weight:600}
+.note b{display:block;font-size:.98em;margin:.05em 0;color:#fff}
+.note p{color:rgba(255,255,255,.92);font-size:.9em;line-height:1.3}
 
 @media (max-width:860px){
   .stage__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:12px}
@@ -315,10 +311,11 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 
 <!-- Tela de carregamento -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Carregando Plazza">
+  <canvas class="loader__snow" id="snowSky" aria-hidden="true"></canvas>
   <div class="loader__inner">
-    <img class="loader__peng" src="assets/pinguim.png" alt="" width="713" height="550">
+    <img class="loader__peng" src="assets/pinguim.png" alt="" width="1100" height="854">
     <div class="loader__word" aria-hidden="true">PLAZZA</div>
-    <div class="loader__bar glass"><div class="loader__fill" id="loaderFill"></div></div>
+    <canvas class="loader__track" id="snowTrack" aria-hidden="true"></canvas>
     <div class="loader__pct" id="loaderPct">0%</div>
   </div>
 </div>
@@ -340,7 +337,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 <nav class="nav" aria-label="Principal">
   <div class="nav__bar glass">
     <a class="nav__brand" href="#topo" aria-label="Plazza Fintech, início">
-      <img src="assets/pinguim.png" alt="" width="713" height="550"><span>PLAZZA</span>
+      <img src="assets/pinguim.png" alt="" width="1100" height="854"><span>PLAZZA</span>
     </a>
     <div class="nav__links">
       <a href="#sobre">Quem somos</a>
@@ -392,12 +389,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     <div class="phone-wrap">
       <div class="phone-glow"></div>
       <div class="phone" id="phone" aria-label="Celular mostrando o aplicativo Plazza" role="img">
-        <div class="edge l"></div><div class="edge r"></div>
-        <div class="face back">
-          <div class="back__cam"><div class="lens l1"></div><div class="lens l2"></div><div class="lens l3"></div><div class="flash"></div><div class="mic"></div></div>
-          <img class="back__logo" src="assets/pinguim.png" alt="">
-          <div class="back__word">PLAZZA</div>
-        </div>
+        <div class="phone-shadow"></div>
+        <div id="slabs"></div>
+        <div class="face back"></div>
         <div class="face front">
           <div class="bezel">
             <div class="screen">
@@ -591,27 +585,128 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ---------- tela de carregamento ---------- */
-  var loader = document.getElementById('loader'), fill = document.getElementById('loaderFill'), pct = document.getElementById('loaderPct');
-  var start = performance.now(), minTime = reduce ? 300 : 2200, loaded = document.readyState === 'complete', p = 0, done = false;
+  /* ---------- tela de carregamento: bola de neve que cresce ao rolar ---------- */
+  var loader = document.getElementById('loader'), pct = document.getElementById('loaderPct');
+  var track = document.getElementById('snowTrack'), sky = document.getElementById('snowSky');
+  var tctx = track.getContext('2d'), sctx = sky.getContext('2d');
+  var dpr = Math.min(2, window.devicePixelRatio || 1), TW = 0, TH = 0, SW = 0, SH = 0;
+  function sizeCanvases(){
+    var r = track.getBoundingClientRect(); TW = r.width; TH = r.height;
+    track.width = TW * dpr; track.height = TH * dpr; tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    SW = window.innerWidth; SH = window.innerHeight;
+    sky.width = SW * dpr; sky.height = SH * dpr; sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeCanvases(); window.addEventListener('resize', sizeCanvases);
+
+  // flocos caindo no fundo
+  var flakes = [];
+  for (var f = 0; f < (reduce ? 0 : 110); f++) flakes.push({x: Math.random(), y: Math.random(), r: .6 + Math.random() * 2.2, s: .15 + Math.random() * .5, w: Math.random() * 6.28, a: .25 + Math.random() * .6});
+  // neve levantada pela bola
+  var bits = [];
+  // pedrinhas de gelo presas na bola (coordenadas polares, giram junto)
+  var lumps = [];
+  for (var l = 0; l < 14; l++) lumps.push({a: Math.random() * 6.28, d: .25 + Math.random() * .62, s: .07 + Math.random() * .12, light: Math.random() > .5});
+
+  var start = performance.now(), minTime = reduce ? 300 : 2800, loaded = document.readyState === 'complete', p = 0, done = false;
+  var ballX = null, angle = 0, last = start, burstAt = 0;
   window.addEventListener('load', function(){ loaded = true; });
+
+  function radius(pr){ return 5 + 31 * Math.pow(pr, 1.15); }
+
+  function drawSky(dt){
+    sctx.clearRect(0, 0, SW, SH);
+    for (var i = 0; i < flakes.length; i++){
+      var k = flakes[i];
+      k.y += k.s * dt * .00009 * (SH / 8); k.w += dt * .0012;
+      if (k.y > 1.02){ k.y = -.02; k.x = Math.random(); }
+      var x = k.x * SW + Math.sin(k.w) * 14, y = k.y * SH;
+      sctx.globalAlpha = k.a; sctx.fillStyle = '#ffffff';
+      sctx.beginPath(); sctx.arc(x, y, k.r, 0, 6.283); sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+  }
+
+  function drawTrack(dt){
+    var g = TH - 14, r = radius(p);
+    var tx = r + 2 + (TW - 2 * r - 4) * p;
+    if (ballX === null) ballX = tx;
+    var dx = tx - ballX; ballX = tx; angle += dx / r;
+    tctx.clearRect(0, 0, TW, TH);
+
+    // chão de neve fofa + rastro compactado por onde a bola passou
+    tctx.fillStyle = 'rgba(255,255,255,.10)';
+    tctx.beginPath(); tctx.moveTo(0, TH);
+    for (var x = 0; x <= TW; x += 8) tctx.lineTo(x, g + 2 + Math.sin(x * .09) * 1.4 + Math.sin(x * .023) * 1.8);
+    tctx.lineTo(TW, TH); tctx.closePath(); tctx.fill();
+    var trail = tctx.createLinearGradient(0, 0, ballX, 0);
+    trail.addColorStop(0, 'rgba(255,255,255,0)'); trail.addColorStop(1, 'rgba(255,255,255,.55)');
+    tctx.strokeStyle = trail; tctx.lineCap = 'round';
+    tctx.lineWidth = Math.max(1.5, r * .28);
+    tctx.beginPath(); tctx.moveTo(4, g + 1); tctx.lineTo(ballX - r * .3, g + 1); tctx.stroke();
+
+    // neve levantada
+    if (dx > .05 && !reduce){
+      var n = Math.min(6, 1 + (dx * r) / 18);
+      for (var j = 0; j < n; j++) bits.push({x: ballX - r * .55, y: g - 1, vx: -(.4 + Math.random() * 1.4) - dx * .3, vy: -(.8 + Math.random() * 2.2) * (.6 + r / 40), r: .6 + Math.random() * 1.8, life: 1});
+    }
+    for (var b = bits.length - 1; b >= 0; b--){
+      var s = bits[b]; s.x += s.vx * dt / 16; s.y += s.vy * dt / 16; s.vy += .12 * dt / 16; s.life -= dt / 900;
+      if (s.life <= 0 || s.y > TH){ bits.splice(b, 1); continue; }
+      tctx.globalAlpha = Math.max(0, s.life); tctx.fillStyle = '#fff';
+      tctx.beginPath(); tctx.arc(s.x, s.y, s.r, 0, 6.283); tctx.fill();
+    }
+    tctx.globalAlpha = 1;
+
+    // sombra
+    tctx.fillStyle = 'rgba(0,0,0,.45)';
+    tctx.beginPath(); tctx.ellipse(ballX, g + 2, r * .95, Math.max(1.5, r * .18), 0, 0, 6.283); tctx.fill();
+
+    // bola
+    var cy = g - r;
+    tctx.save();
+    tctx.beginPath(); tctx.arc(ballX, cy, r, 0, 6.283); tctx.clip();
+    var body = tctx.createRadialGradient(ballX - r * .4, cy - r * .45, r * .1, ballX, cy, r * 1.05);
+    body.addColorStop(0, '#ffffff'); body.addColorStop(.55, '#e8ebf0'); body.addColorStop(.85, '#c3c8d0'); body.addColorStop(1, '#9aa0aa');
+    tctx.fillStyle = body; tctx.fillRect(ballX - r, cy - r, r * 2, r * 2);
+    for (var q = 0; q < lumps.length; q++){
+      var L = lumps[q], a = L.a + angle;
+      var lx = ballX + Math.cos(a) * L.d * r, ly = cy + Math.sin(a) * L.d * r * .92;
+      tctx.fillStyle = L.light ? 'rgba(255,255,255,.75)' : 'rgba(150,158,170,.35)';
+      tctx.beginPath(); tctx.arc(lx, ly, L.s * r, 0, 6.283); tctx.fill();
+    }
+    // brilho fixo (a luz não gira com a bola)
+    var hl = tctx.createRadialGradient(ballX - r * .38, cy - r * .42, 0, ballX - r * .38, cy - r * .42, r * .55);
+    hl.addColorStop(0, 'rgba(255,255,255,.95)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
+    tctx.fillStyle = hl; tctx.fillRect(ballX - r, cy - r, r * 2, r * 2);
+    tctx.restore();
+    tctx.strokeStyle = 'rgba(255,255,255,.35)'; tctx.lineWidth = 1;
+    tctx.beginPath(); tctx.arc(ballX, cy, r - .5, 0, 6.283); tctx.stroke();
+  }
+
   function tick(now){
-    var t = Math.min(1, (now - start) / minTime);
+    var dt = Math.max(0, Math.min(48, now - last)); last = now;
+    var t = Math.max(0, Math.min(1, (now - start) / minTime));
     var target = loaded ? t : Math.min(t, .9);
-    p += (target - p) * .12;
-    if (loaded && t >= 1 && p > .995) p = 1;
-    fill.style.width = (p * 100).toFixed(1) + '%';
+    p += (target - p) * .08;
+    if (loaded && t >= 1 && p > .997) p = 1;
     pct.textContent = Math.round(p * 100) + '%';
-    if (p < 1) requestAnimationFrame(tick); else finish();
+    drawSky(dt); drawTrack(dt);
+    if (p >= 1 && !burstAt){
+      burstAt = now;
+      var r = radius(1), g = TH - 14;
+      if (!reduce) for (var i = 0; i < 46; i++){ var a = Math.random() * 6.283, v = 1 + Math.random() * 3.5; bits.push({x: ballX, y: g - r, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1.5, r: .8 + Math.random() * 2.2, life: 1}); }
+    }
+    if (burstAt && now - burstAt > 420) finish();
+    if (!done || now - burstAt < 1400) requestAnimationFrame(tick);
   }
   function finish(){
     if (done) return; done = true;
     loader.classList.add('is-done');
-    document.documentElement.classList.add('ready');
     setTimeout(function(){ loader.hidden = true; }, 950);
     intro();
   }
@@ -636,6 +731,19 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   var caps = Array.prototype.slice.call(document.querySelectorAll('.cap'));
   var hasGsap = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
 
+  // espessura: camadas com o contorno do aparelho, mais claras no meio (reflexo da borda de titânio)
+  (function(){
+    var host = document.getElementById('slabs'), N = 22;
+    for (var i = 0; i < N; i++){
+      var t = i / (N - 1), z = (t - .5);
+      var light = 150 + 95 * Math.pow(Math.sin(t * Math.PI), .6);
+      var c = 'rgb(' + Math.round(light) + ',' + Math.round(light + 2) + ',' + Math.round(light + 6) + ')';
+      var s = document.createElement('div'); s.className = 'slab';
+      s.style.setProperty('--z', 'calc(var(--th) * ' + z.toFixed(3) + ')'); s.style.setProperty('--c', c);
+      host.appendChild(s);
+    }
+  })();
+
   // indicador de passos em cada legenda
   caps.forEach(function(c, i){
     var s = document.createElement('div'); s.className = 'steps'; s.setAttribute('aria-hidden','true');
@@ -644,63 +752,66 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   });
 
   function staticPhone(){
-    // sem animação: aparelho de frente, notificações visíveis
     phone.style.transform = 'rotateY(-14deg) rotateX(4deg)';
     notes.forEach(function(n){ n.style.opacity = 1; n.style.transform = 'none'; });
   }
 
   function intro(){
     if (!hasGsap || reduce) return;
-    gsap.from(phone, {y: 60, opacity: 0, duration: 1.4, ease: 'expo.out', delay: .15});
-    gsap.from('.cap[data-i="0"] > *', {y: 26, opacity: 0, duration: 1, ease: 'expo.out', stagger: .08, delay: .25});
-    gsap.from('.nav__bar', {y: -30, opacity: 0, duration: 1, ease: 'expo.out', delay: .1});
+    // só aparece; depois fica parado até a pessoa rolar
+    gsap.from(phone, {opacity: 0, scale: .96, duration: 1.2, ease: 'power3.out', delay: .1});
+    gsap.from('.cap[data-i="0"] > *', {y: 22, opacity: 0, duration: 1, ease: 'expo.out', stagger: .07, delay: .2});
+    gsap.from('.nav__bar', {y: -24, opacity: 0, duration: 1, ease: 'expo.out', delay: .05});
   }
 
   if (!hasGsap || reduce){ staticPhone(); }
   else {
     gsap.registerPlugin(ScrollTrigger);
-    // movimento contínuo leve antes do scroll
-    var idle = gsap.to(phone, {rotateZ: -1, y: -8, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1});
+
+    // rolagem suave da página inteira (no toque do celular fica a rolagem nativa)
+    if (typeof Lenis !== 'undefined'){
+      var lenis = new Lenis({lerp: .085, wheelMultiplier: .9});
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
+      gsap.ticker.lagSmoothing(0);
+      document.querySelectorAll('a[href^="#"]:not([data-soon])').forEach(function(a){
+        a.addEventListener('click', function(e){
+          var id = a.getAttribute('href'); var target = id.length > 1 && document.querySelector(id);
+          if (target){ e.preventDefault(); lenis.scrollTo(target, {duration: 1.4}); }
+        });
+      });
+    }
 
     var shown = 0;
     function showCap(i){
       if (i === shown) return;
       var prev = caps[shown], next = caps[i], dir = i > shown ? 1 : -1;
-      gsap.to(prev, {autoAlpha: 0, y: -24 * dir, duration: .45, ease: 'power2.in', overwrite: true});
-      gsap.fromTo(next, {autoAlpha: 0, y: 24 * dir}, {autoAlpha: 1, y: 0, duration: .6, ease: 'power3.out', delay: .15, overwrite: true});
+      gsap.to(prev, {autoAlpha: 0, y: -18 * dir, duration: .5, ease: 'power2.inOut', overwrite: true});
+      gsap.fromTo(next, {autoAlpha: 0, y: 18 * dir}, {autoAlpha: 1, y: 0, duration: .7, ease: 'power3.out', delay: .12, overwrite: true});
       shown = i;
     }
+    function scrollDist(){ return Math.max(0, scroller.scrollHeight - scroller.parentElement.clientHeight + 10); }
 
-    function scrollDist(){
-      var screen = scroller.parentElement;
-      return Math.max(0, scroller.scrollHeight - screen.clientHeight + 10);
-    }
-
+    // uma linha do tempo contínua: os movimentos se sobrepõem, sem pausas entre etapas
     var tl = gsap.timeline({
       defaults: {ease: 'none'},
       scrollTrigger: {
-        trigger: '.stage', start: 'top top', end: '+=420%', pin: true, scrub: .9, anticipatePin: 1,
+        trigger: '.stage', start: 'top top', end: '+=440%', pin: true, scrub: 1.1, anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: function(self){
           var pr = self.progress;
-          showCap(pr < .1 ? 0 : pr < .36 ? 1 : pr < .6 ? 2 : pr < .82 ? 3 : 4);
-          if (pr > .01) idle.pause(); else idle.play();
+          showCap(pr < .06 ? 0 : pr < .3 ? 1 : pr < .56 ? 2 : pr < .8 ? 3 : 4);
         }
       }
     });
-    // 1) gira das costas para a frente
-    tl.to(phone, {rotateY: 0, rotateX: 0, rotateZ: 0, scale: 1.02, duration: 2.2, ease: 'power2.inOut'})
-    // 2) notificações descem uma a uma
-      .to(notes, {opacity: 1, y: 0, scale: 1, duration: .7, stagger: .55, ease: 'back.out(1.4)'}, '+=.3')
-      .to(phone, {rotateY: -8, rotateX: 3, duration: 1.6, ease: 'sine.inOut'}, '<')
-    // 3) notificações somem, a tela rola até os gráficos
-      .to(notes, {opacity: 0, y: -30, duration: .5, stagger: .1}, '+=.4')
-      .to(scroller, {y: function(){ return -scrollDist() * .62; }, duration: 1.8, ease: 'power1.inOut'}, '<.2')
-      .to(phone, {rotateY: 10, rotateX: -2, duration: 1.8, ease: 'sine.inOut'}, '<')
-    // 4) desce até as metas e o aparelho volta a ficar reto
-      .to(scroller, {y: function(){ return -scrollDist(); }, duration: 1.4, ease: 'power1.inOut'})
-      .to(phone, {rotateY: 0, rotateX: 0, scale: 1, duration: 1.4, ease: 'sine.inOut'}, '<')
-      .to({}, {duration: .5});
+    tl.to(phone, {rotateY: 0, rotateX: 0, rotateZ: 0, scale: 1.03, duration: 3, ease: 'power2.inOut'}, 0)
+      .to(notes, {opacity: 1, y: 0, scale: 1, duration: 1, stagger: .7, ease: 'back.out(1.8)'}, 2.6)
+      .to(phone, {rotateY: -9, rotateX: 2, duration: 2.6, ease: 'sine.inOut'}, 3)
+      .to(notes, {opacity: 0, y: '-40%', scale: .9, duration: .9, stagger: .12, ease: 'power2.in'}, 5.4)
+      .to(scroller, {y: function(){ return -scrollDist(); }, duration: 6.4, ease: 'power1.inOut'}, 3.4)
+      .to(phone, {rotateY: 8, rotateX: -1.5, duration: 2.4, ease: 'sine.inOut'}, 5.6)
+      .to(phone, {rotateY: 0, rotateX: 0, scale: 1, duration: 1.8, ease: 'sine.inOut'}, 8)
+      .to({}, {duration: .4}, 9.8);
   }
 
   /* ---------- entrada das seções ---------- */
