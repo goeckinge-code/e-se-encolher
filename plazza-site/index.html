@@ -248,6 +248,30 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   .sprog__marks button.cur span{opacity:1}
 }
 
+/* ---------- poupar (cofrinho 3D) ---------- */
+.save{position:relative;z-index:1;height:100vh;height:100svh;min-height:600px;overflow:hidden}
+.save__grid{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:32px;
+  padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:32px}
+.save__text{display:grid;gap:18px;max-width:32rem}
+.save__stat{border-radius:22px;padding:18px 20px;display:grid;gap:10px;max-width:22rem}
+.save__stat b{font-size:clamp(28px,3.4vw,40px);font-weight:800;letter-spacing:-.03em}
+.save__row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.save__row small{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.save__stat .tag{font:500 10px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line);padding:5px 8px;border-radius:999px}
+.save__stat .track{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.save__stat .track i{display:block;height:100%;border-radius:inherit;background-color:var(--c);background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 70%);box-shadow:0 0 12px -2px var(--c);transition:width .25s}
+.save__stage{position:relative;height:100%;min-height:0}
+.save__stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.save__chip{position:absolute;left:50%;top:18%;transform:translate(-50%,0);padding:10px 16px;border-radius:999px;font-weight:800;font-size:18px;color:var(--c-up);opacity:0;pointer-events:none}
+@media (max-width:860px){
+  .save__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:12px}
+  .save__text{gap:10px}
+  .save__text .lead{font-size:14.5px}
+  .save__stat{padding:12px 14px;gap:6px;max-width:none;grid-template-columns:auto 1fr;align-items:center}
+  .save__stat .save__row:first-child,.save__stat .track,.save__stat .save__row:last-child{grid-column:1 / -1}
+  .save__stat b{font-size:24px}
+}
+
 /* ---------- seções ---------- */
 main{position:relative;z-index:1}
 .sec{padding-block:clamp(80px,12vw,150px)}
@@ -618,6 +642,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     </a>
     <div class="nav__links">
       <a href="#sobre">Quem somos</a>
+      <a href="#poupar">Poupar</a>
       <a href="#como">Como funciona</a>
       <a href="#graficos">Gráficos</a>
       <a href="#recursos">Recursos</a>
@@ -776,6 +801,27 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     </div>
   </section>
 
+  <!-- Poupar: cofrinho 3D com a moeda caindo no scroll -->
+  <section class="save" id="poupar" aria-label="Poupar">
+    <div class="wrap save__grid">
+      <div class="save__text">
+        <div class="eyebrow">Poupar</div>
+        <h2 class="sec-title">Cada moeda guardada <em>vira conquista.</em></h2>
+        <p class="lead">Defina quanto quer guardar por mês e acompanhe o seu cofrinho crescer. Valores pequenos, guardados com constância, viram a sua reserva.</p>
+        <div class="save__stat glass">
+          <div class="save__row"><small>Guardado em novembro</small><span class="tag">Exemplo</span></div>
+          <b class="mono" id="saveVal">R$ 345</b>
+          <div class="track"><i id="saveBar" style="width:69%;--c:var(--c-up)"></i></div>
+          <div class="save__row"><span>Meta do mês</span><span class="mono">R$ 500</span></div>
+        </div>
+      </div>
+      <div class="save__stage">
+        <canvas id="pigCanvas" aria-label="Cofrinho em 3D com o pinguim da Plazza recebendo uma moeda" role="img"></canvas>
+        <div class="save__chip glass" id="saveChip" aria-hidden="true">+ R$ 5</div>
+      </div>
+    </div>
+  </section>
+
   <!-- Como funciona -->
   <section class="sec" id="como">
     <div class="wrap">
@@ -874,6 +920,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1233,6 +1280,166 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     }
   })();
   window.addEventListener('scroll', hideTip, {passive: true});
+
+  /* ---------- poupar: cofrinho e moeda em 3D (Three.js), animados pelo scroll ---------- */
+  (function(){
+    var canvas = document.getElementById('pigCanvas'), stage = canvas.parentElement;
+    var chip = document.getElementById('saveChip'), valEl = document.getElementById('saveVal'), bar = document.getElementById('saveBar');
+    if (typeof THREE === 'undefined'){ canvas.hidden = true; return; }
+    var renderer;
+    try { renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true, alpha: true}); } catch (e){ canvas.hidden = true; return; }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+    renderer.localClippingEnabled = true;
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
+    camera.position.set(0, 1.5, 8.6); camera.lookAt(0, .45, 0);
+
+    // ambiente de reflexo: painéis claros ao redor (dá brilho de cerâmica e de metal)
+    var envScene = new THREE.Scene();
+    var panel = new THREE.MeshBasicMaterial({color: 0xffffff, side: THREE.DoubleSide});
+    [[0, 6, 0, -Math.PI / 2, 0, 10, 10], [6, 2, 2, 0, -Math.PI / 2, 4, 6], [-6, 1, -2, 0, Math.PI / 2, 3, 5], [0, 2, 7, 0, Math.PI, 6, 3]].forEach(function(a){
+      var m = new THREE.Mesh(new THREE.PlaneGeometry(a[5], a[6]), panel); m.position.set(a[0], a[1], a[2]); m.rotation.set(a[3], a[4], 0); envScene.add(m);
+    });
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(envScene, .04).texture;
+
+    scene.add(new THREE.AmbientLight(0xffffff, .25));
+    var key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(3, 5, 4); scene.add(key);
+    var rim = new THREE.DirectionalLight(0xbfd8ff, .7); rim.position.set(-4, 2, -3); scene.add(rim);
+
+    function canvasTex(w, h, draw){ var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; }
+    var peng = new Image(); peng.src = 'assets/pinguim.png';
+
+    /* ---- cofrinho ---- */
+    var pig = new THREE.Group(), body = new THREE.Group(); pig.add(body); scene.add(pig);
+    var ceramic = new THREE.MeshPhysicalMaterial({color: 0xf2f2f4, roughness: .3, clearcoat: .9, clearcoatRoughness: .18, envMapIntensity: .9});
+    var dark = new THREE.MeshPhysicalMaterial({color: 0x111114, roughness: .2, clearcoat: 1});
+    var bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), ceramic); body.add(bodyMesh);
+    body.scale.set(1.2, 1, 1.02);
+    // pinguim estampado na lateral (um pedaço de esfera por cima do corpo)
+    var decalTex = canvasTex(512, 400, function(){});
+    var decal = new THREE.Mesh(new THREE.SphereGeometry(1.004, 48, 32, Math.PI / 2 - .5, 1.0, Math.PI / 2 - .5, .82),
+      new THREE.MeshPhysicalMaterial({map: decalTex, transparent: true, roughness: .35, clearcoat: .9, depthWrite: false}));
+    body.add(decal);
+    // fenda no topo (ao longo do corpo)
+    var slotY = .985;
+    var slot = new THREE.Mesh(new THREE.BoxGeometry(.66, .06, .1), dark); slot.position.set(0, slotY, 0); body.add(slot);
+    // focinho e narinas
+    var snout = new THREE.Mesh(new THREE.CylinderGeometry(.4, .44, .46, 48), ceramic); snout.rotation.z = Math.PI / 2; snout.position.set(1.3, -.06, 0); pig.add(snout);
+    var cap = new THREE.Mesh(new THREE.CircleGeometry(.4, 48), ceramic); cap.rotation.y = Math.PI / 2; cap.position.set(1.531, -.06, 0); pig.add(cap);
+    var rimS = new THREE.Mesh(new THREE.TorusGeometry(.4, .03, 12, 48), ceramic); rimS.rotation.y = Math.PI / 2; rimS.position.set(1.52, -.06, 0); pig.add(rimS);
+    [-.12, .12].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.055, 16, 12), dark); n.scale.set(.4, 1.2, .8); n.position.set(1.53, -.06, z); pig.add(n); });
+    // olhos
+    [-1, 1].forEach(function(s){ var e = new THREE.Mesh(new THREE.SphereGeometry(.072, 24, 16), dark); e.position.set(.96, .34, .46 * s); pig.add(e); });
+    // orelhas dobradas
+    [-1, 1].forEach(function(s){
+      var ear = new THREE.Mesh(new THREE.ConeGeometry(.24, .34, 4, 1), ceramic);
+      ear.scale.set(1, 1, .3); ear.position.set(.58, .92, .44 * s); ear.rotation.set(.3 * s, Math.PI / 4, -.85); pig.add(ear);
+    });
+    // patinhas
+    [[.6, .5], [.6, -.5], [-.6, .5], [-.6, -.5]].forEach(function(p){
+      var leg = new THREE.Mesh(new THREE.CylinderGeometry(.21, .24, .42, 32), ceramic); leg.position.set(p[0], -.86, p[1]); pig.add(leg);
+      var foot = new THREE.Mesh(new THREE.SphereGeometry(.24, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), ceramic); foot.scale.set(1, .35, 1); foot.position.set(p[0], -1.07, p[1]); foot.rotation.x = Math.PI; pig.add(foot);
+    });
+    // rabinho enrolado
+    var tail = new THREE.Mesh(new THREE.TorusGeometry(.1, .035, 12, 32, Math.PI * 1.6), ceramic); tail.position.set(-1.24, .18, 0); tail.rotation.y = Math.PI / 2; pig.add(tail);
+    // sombra no chão
+    var shadowTex = canvasTex(256, 256, function(g, w, h){ var gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshBasicMaterial({map: shadowTex, transparent: true, depthWrite: false}));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.15; scene.add(shadow);
+
+    /* ---- moeda ---- */
+    var coinR = .36, coinT = .07;
+    function face(g, w, h, kind){
+      var cx = w / 2, cy = h / 2, R = w / 2;
+      var base = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
+      base.addColorStop(0, '#fbfbfc'); base.addColorStop(.6, '#d9dbe0'); base.addColorStop(1, '#a9acb3');
+      g.fillStyle = base; g.fillRect(0, 0, w, h);
+      g.lineWidth = R * .08; g.strokeStyle = '#c4c6cc'; g.beginPath(); g.arc(cx, cy, R * .93, 0, 6.283); g.stroke();
+      g.lineWidth = R * .015; g.strokeStyle = '#8e9198'; g.beginPath(); g.arc(cx, cy, R * .86, 0, 6.283); g.stroke();
+      g.fillStyle = '#9a9da4';
+      for (var i = 0; i < 72; i++){ var a = i / 72 * 6.283; g.beginPath(); g.arc(cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .8, R * .012, 0, 6.283); g.fill(); }
+      if (kind === 'front'){
+        g.fillStyle = '#6f727a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.font = '800 ' + (R * .9) + 'px Manrope, Arial, sans-serif'; g.fillText('5', cx, cy - R * .06);
+        g.font = '700 ' + (R * .13) + 'px Manrope, Arial, sans-serif'; g.fillText('P L A Z Z A', cx, cy + R * .5);
+        g.font = '600 ' + (R * .09) + 'px Manrope, Arial, sans-serif'; g.fillText('2026', cx, cy - R * .6);
+      }
+    }
+    var frontTex = canvasTex(512, 512, function(g, w, h){ face(g, w, h, 'front'); });
+    var backCanvas = document.createElement('canvas'); backCanvas.width = backCanvas.height = 512;
+    var backTex = new THREE.CanvasTexture(backCanvas); backTex.encoding = THREE.sRGBEncoding; backTex.anisotropy = 4;
+    function drawBack(){
+      var g = backCanvas.getContext('2d'), w = 512, h = 512; face(g, w, h, 'back');
+      if (peng.complete && peng.naturalWidth){
+        var pw = w * .56, ph = pw * peng.naturalHeight / peng.naturalWidth, px = (w - pw) / 2, py = (h - ph) / 2 + 6;
+        // relevo: sombra escura deslocada + luz clara, depois o desenho em cinza
+        var tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; var t = tmp.getContext('2d');
+        function tinted(col, dx, dy){ t.clearRect(0, 0, w, h); t.globalCompositeOperation = 'source-over'; t.drawImage(peng, px + dx, py + dy, pw, ph); t.globalCompositeOperation = 'source-in'; t.fillStyle = col; t.fillRect(0, 0, w, h); g.drawImage(tmp, 0, 0); }
+        tinted('rgba(70,72,78,.55)', 3, 4); tinted('rgba(255,255,255,.8)', -2, -2); tinted('#7d8088', 0, 0);
+        // decalque do cofrinho também
+        var dg = decalTex.image.getContext('2d'), dw = decalTex.image.width, dh = decalTex.image.height;
+        dg.clearRect(0, 0, dw, dh);
+        var qw = dw * .62, qh = qw * peng.naturalHeight / peng.naturalWidth;
+        dg.drawImage(peng, (dw - qw) / 2, (dh - qh) / 2, qw, qh);
+        dg.globalCompositeOperation = 'source-in'; dg.fillStyle = '#2c2c31'; dg.fillRect(0, 0, dw, dh); dg.globalCompositeOperation = 'source-over';
+        decalTex.needsUpdate = true;
+      }
+      backTex.needsUpdate = true; render();
+    }
+    drawBack(); peng.addEventListener('load', drawBack);
+    var edgeTex = canvasTex(1024, 32, function(g, w, h){ for (var x = 0; x < w; x += 4){ g.fillStyle = (x / 4) % 2 ? '#c9cbd1' : '#8f9299'; g.fillRect(x, 0, 4, h); } });
+    edgeTex.wrapS = THREE.RepeatWrapping;
+    var clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -slotY);   // some ao passar da fenda
+    var metal = function(map, bump){ return new THREE.MeshStandardMaterial({map: map, bumpMap: bump || null, bumpScale: .012, metalness: .85, roughness: .3, clippingPlanes: [clip]}); };
+    var coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(coinR, coinR, coinT, 72), [metal(edgeTex), metal(backTex, backTex), metal(frontTex, frontTex)]);
+    coinMesh.rotation.x = Math.PI / 2;           // tampa de cima (verso com o pinguim) olha para a câmera
+    var coin = new THREE.Group(); coin.add(coinMesh); scene.add(coin);
+
+    /* ---- tamanho e render ---- */
+    function resize(){
+      var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h, false); camera.aspect = w / h;
+      // enquadra o cofrinho inteiro em qualquer proporção
+      var asp = w / h; camera.position.z = asp < .9 ? 8.6 * Math.min(1.25, (.9 / asp) * .8) : (asp > 1.1 && w < 700 ? 7.2 : 8.6);
+      camera.updateProjectionMatrix(); render();
+    }
+    function render(){ renderer.render(scene, camera); }
+    window.addEventListener('resize', resize);
+
+    function clamp(v){ return Math.max(0, Math.min(1, v)); }
+    function eio(t){ return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function eout(t){ return 1 - Math.pow(1 - t, 3); }
+    var saved = 345;
+    function apply(p){
+      var a = clamp(p / .58), b = clamp((p - .6) / .2), c = clamp((p - .8) / .2);
+      pig.rotation.y = .95 * (1 - eio(a)) - .05; pig.rotation.x = .08 * (1 - eio(a));
+      // moeda: cai girando, desacelera e fica de frente sobre a fenda
+      coin.position.set(0, 3.3 + (slotY + coinR + .22 - 3.3) * eout(a) - (slotY + coinR + .22 - (slotY - coinR - .1)) * (b * b), 0);
+      coin.rotation.y = (1 - eout(a)) * Math.PI * 7;
+      coin.rotation.z = Math.sin(a * Math.PI) * .25;
+      // cofrinho dá um pulinho quando a moeda entra
+      var hop = Math.sin(c * Math.PI);
+      pig.position.y = hop * .12; body.scale.y = 1 - hop * .05; body.scale.x = 1.2 + hop * .04;
+      shadow.scale.setScalar(1 - hop * .12);
+      var inside = b >= 1;
+      chip.style.opacity = c > 0 ? Math.sin(c * Math.PI) * 1.2 : 0;
+      chip.style.transform = 'translate(-50%,' + (-c * 30) + 'px)';
+      var v = inside ? saved + 5 : saved;
+      valEl.textContent = 'R$ ' + v; bar.style.width = (v / 500 * 100) + '%';
+      render();
+    }
+    resize(); apply(animate ? 0 : 1);
+
+    if (animate){
+      var st = {p: 0};
+      gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=230%', pin: true, scrub: 1.2, anticipatePin: 1,
+        onRefresh: resize}})
+        .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
+    }
+  })();
 
   /* ---------- letras animadas no scroll ---------- */
   function splitWords(node){
