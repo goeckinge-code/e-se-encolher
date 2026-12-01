@@ -335,7 +335,16 @@ main{position:relative;z-index:1}
 
 footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-block:36px calc(36px + env(safe-area-inset-bottom,0px))}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:var(--ink-3);font-size:14px}
-.foot img{height:34px;width:auto}
+.foot__logo{display:inline-flex;align-items:flex-end;gap:2px;height:40px}
+.foot__logo .peng-anim{height:40px}
+.foot__logo .logo-text{height:40px;width:auto}
+/* pinguim com leve balanço (corpo e coroa juntos; o chão fica parado) */
+.peng-anim{position:relative;display:inline-block;flex:none;aspect-ratio:440 / 342}
+.nav__brand .peng-anim{height:30px}
+.peng-anim img,.nav__brand .peng-anim img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.peng-anim .pb{transform-origin:51% 94%;animation:pengSway 3.6s ease-in-out infinite;will-change:transform}
+@keyframes pengSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-1.5%)}}
+@media (prefers-reduced-motion:reduce){.peng-anim .pb{animation:none}}
 
 /* balão de detalhe dos gráficos */
 .tip{position:fixed;left:0;top:0;z-index:90;pointer-events:none;padding:10px 14px;border-radius:16px;display:grid;gap:3px;min-width:150px;
@@ -493,7 +502,7 @@ html.modal-open{overflow:hidden}
 <nav class="nav" aria-label="Principal">
   <div class="nav__bar glass">
     <a class="nav__brand" href="#topo" aria-label="Plazza Fintech, início">
-      <img src="assets/pinguim.webp" alt="" width="1100" height="854"><span>PLAZZA</span>
+      <span class="peng-anim" aria-hidden="true"><img src="assets/peng-ground.webp" alt="" width="440" height="342"><img class="pb" src="assets/peng-body.webp" alt="" width="440" height="342"></span><span>PLAZZA</span>
     </a>
     <div class="nav__links">
       <a href="#sobre">Quem somos</a>
@@ -757,7 +766,7 @@ html.modal-open{overflow:hidden}
 
 <footer>
   <div class="wrap foot">
-    <img src="assets/logo.webp" alt="Plazza Fintech" width="1532" height="550" loading="lazy" decoding="async">
+    <span class="foot__logo" role="img" aria-label="Plazza Fintech"><span class="peng-anim" aria-hidden="true"><img loading="lazy" src="assets/peng-ground.webp" alt="" width="440" height="342"><img loading="lazy" class="pb" src="assets/peng-body.webp" alt="" width="440" height="342"></span><img class="logo-text" src="assets/logo-text.webp" alt="" width="915" height="550" loading="lazy" decoding="async"></span>
     <span>© 2026 Plazza Fintech. Organização financeira para o dia a dia.</span>
   </div>
 </footer>
