@@ -511,7 +511,7 @@ html.modal-open{overflow:hidden}
       <a href="#graficos">Gráficos</a>
       <a href="#recursos">Recursos</a>
     </div>
-    <a class="btn" href="#entrar" data-soon>Entrar
+    <a class="btn" href="app.html">Entrar
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
     </a>
   </div>
@@ -757,7 +757,7 @@ html.modal-open{overflow:hidden}
         </div>
         <div class="actions">
           <a class="btn btn--solid" href="#criar" data-signup aria-haspopup="dialog">Criar minha conta</a>
-          <a class="btn" href="#entrar" data-soon>Entrar</a>
+          <a class="btn" href="app.html">Entrar</a>
         </div>
       </div>
     </div>
@@ -803,9 +803,9 @@ html.modal-open{overflow:hidden}
     <div class="signup__done" id="suDone" hidden>
       <div class="signup__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h2 id="suHello">Tudo pronto!</h2>
-      <p>Seu painel com gráficos e metas chega na próxima etapa do site.</p>
-      <p class="signup__fine">Prévia: por enquanto os dados não são salvos.</p>
-      <button class="btn" type="button" data-close>Voltar ao site</button>
+      <p>Seu painel com saldo, metas, cofrinho e contas já está pronto.</p>
+      <a class="btn btn--solid signup__go" href="app.html">Entrar no painel</a>
+      <p class="signup__fine">Prévia: por enquanto os dados ficam só neste navegador.</p>
     </div>
   </div>
 </div>
@@ -879,6 +879,7 @@ html.modal-open{overflow:hidden}
       else if (!tm.checked){ msg = 'Para continuar, marque que aceita os termos de uso.'; tm.closest('.terms').classList.add('invalid'); tm.focus(); }
       err.textContent = msg; if (msg) return;
       document.getElementById('suHello').textContent = 'Tudo pronto, ' + nm.value.trim().split(/\s+/)[0] + '!';
+      try { localStorage.setItem('plazza_user', JSON.stringify({nome: nm.value.trim()})); } catch (e2){}
       form.hidden = true; done.hidden = false; form.reset();
       done.querySelector('button').focus({preventScroll: true});
     });
