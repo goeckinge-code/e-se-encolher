@@ -244,7 +244,10 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .save__stat .track{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
 .save__stat .track i{display:block;height:100%;border-radius:inherit;background-color:var(--c);background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 70%);box-shadow:0 0 12px -2px var(--c);transition:width .25s}
 .save__stage{position:relative;height:100%;min-height:0}
-.save__stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.save__stage{display:flex;align-items:flex-end;justify-content:center}
+.pigbox{position:relative;flex:none}
+.pigbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pigbox .pig3d{pointer-events:none}
 .save__chip{position:absolute;left:50%;top:30%;margin:0;translate:-50% -100%;padding:10px 18px;border-radius:999px;font-weight:800;font-size:20px;color:var(--c-up);opacity:0;pointer-events:none;
   border-color:rgba(94,230,160,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 0 24px rgba(94,230,160,.35), 0 10px 30px rgba(0,0,0,.35);text-shadow:0 0 12px rgba(94,230,160,.6);white-space:nowrap}
 .save__stat{transition:box-shadow .5s, border-color .5s}
@@ -1040,215 +1043,117 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   })();
   window.addEventListener('scroll', hideTip, {passive: true});
 
-  /* ---------- poupar: cofrinho e moeda em 3D (Three.js), animados pelo scroll ---------- */
+  /* ---------- poupar: cofrinho do vídeo (sequência de quadros) + moeda e coroa em 3D por cima ---------- */
   (function(){
-    var canvas = document.getElementById('pigCanvas'), stage = canvas.parentElement;
+    var stage = document.getElementById('pigCanvas').parentElement;
     var chip = document.getElementById('saveChip'), valEl = document.getElementById('saveVal'), bar = document.getElementById('saveBar'), card = document.querySelector('.save__stat');
-    if (typeof THREE === 'undefined'){ canvas.hidden = true; return; }
-    var renderer;
-    try { renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true, alpha: true}); } catch (e){ canvas.hidden = true; return; }
-    renderer.setPixelRatio(Math.min(2.5, window.devicePixelRatio || 1));   // nítido em telas de alta densidade
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
-    renderer.localClippingEnabled = true;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    var maxAniso = renderer.capabilities.getMaxAnisotropy();
-    var scene = new THREE.Scene();
-    var camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
-    camera.position.set(0, 1.5, 8.6); camera.lookAt(0, .45, 0);
+    var W = 760, H = 684, TOP = 380, N = 37;                       // tamanho dos quadros e espaço acima para a moeda cair
+    var ANCH = [[238.1, 98.0], [240.4, 95.7], [243.6, 93.5], [247.6, 91.3], [252.5, 89.2], [258.3, 87.2], [264.1, 85.2], [269.9, 83.4], [275.8, 81.6], [281.6, 79.9], [287.4, 78.3], [293.2, 76.8], [299.1, 75.4], [304.9, 74.1], [310.7, 72.9], [316.5, 71.9], [322.8, 71.0], [330.3, 70.4], [338.7, 70.0], [348.1, 70.4], [358.3, 71.0], [369.6, 71.9], [382.3, 72.9], [395.0, 74.1], [406.9, 75.4], [418.3, 76.8], [429.2, 78.3], [439.6, 79.9], [449.5, 81.6], [458.3, 83.4], [467.1, 85.2], [475.9, 87.2], [484.7, 89.2], [493.5, 91.3], [501.1, 93.5], [507.4, 95.7], [512.4, 98.0]];                                            // ponto do alto da cabeça (entre as orelhas) em cada quadro
+    var SLOT_X = 345, SLOT_Y = 70;                                 // fenda no quadro final (de lado)
+    // caixa com a proporção do desenho, dentro do palco
+    var box = document.createElement('div'); box.className = 'pigbox'; stage.appendChild(box);
+    var old = document.getElementById('pigCanvas'); old.remove();
+    var c2 = document.createElement('canvas'); c2.className = 'pig2d'; c2.setAttribute('role', 'img'); c2.setAttribute('aria-label', 'Cofrinho com coroa recebendo uma moeda'); box.appendChild(c2);
+    var c3 = document.createElement('canvas'); c3.className = 'pig3d'; c3.setAttribute('aria-hidden', 'true'); box.appendChild(c3);
+    box.appendChild(chip);
+    var g2 = c2.getContext('2d');
+    var imgs = [], ready = [];
+    for (var i = 0; i < N; i++){ (function(k){ var im = new Image(); im.decoding = 'async'; im.onload = function(){ ready[k] = true; if (k === curF) draw2d(); }; im.src = 'assets/pig/p_' + (k < 10 ? '0' + k : k) + '.webp'; imgs[k] = im; })(i); }
 
-    // estúdio para os reflexos: softbox grande em cima, duas faixas laterais e um chão escuro
-    var envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x0b0b0d);
-    function box(w, h, x, y, z, rx, ry, c){ var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide})); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); envScene.add(m); }
-    box(8, 5, 0, 6, 1, -Math.PI / 2, 0, 0xffffff);
-    box(1.6, 6, 5, 2, 3, 0, -Math.PI / 2.6, 0xf2f4ff);
-    box(1.2, 5, -5.5, 1.5, 1, 0, Math.PI / 2.2, 0xdfe6f0);
-    box(10, 3, 0, 1.5, 8, 0, Math.PI, 0x8a8c92);
-    box(20, 20, 0, -3, 0, -Math.PI / 2, 0, 0x16161a);
-    var pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(envScene, .015).texture;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1a1f, .2));
-    var key = new THREE.DirectionalLight(0xffffff, 1.45); key.position.set(-2.5, 6, 4.5);
-    key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; key.shadow.normalBias = .02;
-    var sc = key.shadow.camera; sc.left = -3; sc.right = 3; sc.top = 3; sc.bottom = -3; sc.near = 1; sc.far = 15; scene.add(key);
-    var rim = new THREE.DirectionalLight(0xcfe0ff, .55); rim.position.set(4, 2.5, -4); scene.add(rim);
-    var fill = new THREE.DirectionalLight(0xfff3e6, .25); fill.position.set(4, 1, 3); scene.add(fill);
-
-    var peng = new Image(); peng.src = 'assets/pinguim.png';
-    function texFrom(c){ var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = maxAniso; return t; }
-
-    /* ---- cofrinho: peças lisas (perfis torneados e cantos arredondados) ---- */
-    var BASE = '#f3f1ee';   // branco de cerâmica, levemente quente
-    var pig = new THREE.Group(), body = new THREE.Group(); pig.add(body); scene.add(pig);
-    var ceramic = new THREE.MeshPhysicalMaterial({color: BASE, roughness: .38, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1});
-    var dark = new THREE.MeshPhysicalMaterial({color: 0x101013, roughness: .22, clearcoat: 1});
-    var groove = new THREE.MeshPhysicalMaterial({color: 0x2e2e34, roughness: .5, clearcoat: .3});
-    // pele do corpo: pinguim e sorriso pintados na própria textura (sem peça colada por cima)
-    var skinC = document.createElement('canvas'); skinC.width = 4096; skinC.height = 2048;
-    var skinTex = texFrom(skinC);
-    function paintSkin(){
-      var g = skinC.getContext('2d'); g.fillStyle = BASE; g.fillRect(0, 0, 4096, 2048);
-      skinTex.needsUpdate = true;
+    var dpr = Math.min(2, window.devicePixelRatio || 1), k = 1, curF = 0, hopY = 0, squash = 0;
+    function layout(){
+      var sw = stage.clientWidth, sh = stage.clientHeight; if (!sw || !sh) return;
+      k = Math.min(sw / W, sh / (H + TOP));
+      var bw = W * k, bh = (H + TOP) * k;
+      box.style.width = bw + 'px'; box.style.height = bh + 'px';
+      c2.width = Math.round(bw * dpr); c2.height = Math.round(bh * dpr);
+      if (renderer){ renderer.setSize(bw, bh, false); }
+      draw2d(); render3d();
     }
-    paintSkin();
-    var bodyGeo = new THREE.SphereGeometry(1, 160, 120), bp = bodyGeo.attributes.position;
-    for (var vi = 0; vi < bp.count; vi++){   // barriga um pouco achatada e traseira mais cheia: forma de peça moldada
-      var vx = bp.getX(vi), vy = bp.getY(vi), vz = bp.getZ(vi);
-      if (vy < 0) vy *= .9 + .04 * (1 + vy);
-      var f = 1 + .035 * Math.max(0, -vx) - .02 * Math.max(0, vx) * Math.max(0, vy);
-      bp.setXYZ(vi, vx, vy, vz * f);
+    function nearest(f){ for (var d = 0; d < N; d++){ if (ready[f - d]) return f - d; if (ready[f + d]) return f + d; } return -1; }
+    function draw2d(){
+      var f = nearest(curF); g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, c2.width, c2.height); if (f < 0) return;
+      var s = k * dpr, sy = 1 - squash, sx = 1 + squash * .7;
+      g2.setTransform(s * sx, 0, 0, s * sy, (W * k * (1 - sx) / 2) * dpr, ((TOP + H) * k * (1 - sy) + hopY * k) * dpr);
+      g2.imageSmoothingQuality = 'high';
+      g2.drawImage(imgs[f], 0, TOP);
     }
-    bodyGeo.computeVertexNormals();
-    var bodyMesh = new THREE.Mesh(bodyGeo, new THREE.MeshPhysicalMaterial({map: skinTex, roughness: .38, clearcoat: 1, clearcoatRoughness: .06, envMapIntensity: 1}));
-    body.add(bodyMesh); body.scale.set(1.1, 1, 1);
-    function onBody(phi, th, out){ return new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * 1.1 * out, Math.cos(th) * out, Math.sin(phi) * Math.sin(th) * out); }
-    // fenda arredondada no topo
-    var slotY = .985;
-    // fenda: faixa escura que acompanha a curva do corpo (nada sai do contorno)
-    var slotGeo = new THREE.SphereGeometry(1.0015, 64, 8, -.29, .58, Math.PI / 2 - .034, .068);
-    var slot = new THREE.Mesh(slotGeo, new THREE.MeshPhysicalMaterial({color: 0x1d1d22, roughness: .6, clearcoat: .2, polygonOffset: true, polygonOffsetFactor: -2}));
-    slot.rotation.set(0, Math.PI / 2, -Math.PI / 2); body.add(slot);
-    var lip = new THREE.Mesh(new THREE.SphereGeometry(1.001, 64, 8, -.31, .62, Math.PI / 2 - .05, .1), new THREE.MeshPhysicalMaterial({color: 0xd8d6d3, roughness: .4, clearcoat: .8, polygonOffset: true, polygonOffsetFactor: -1}));
-    lip.rotation.copy(slot.rotation); body.add(lip);   // borda levemente mais escura em volta
-    // focinho torneado (frente arredondada)
-    var snoutProf = [[.3, -.08], [.285, .04], [.272, .14], [.266, .22], [.258, .27], [.24, .3], [.205, .318], [.13, .326], [0, .328]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
-    var snout = new THREE.Mesh(new THREE.LatheGeometry(snoutProf, 96), ceramic); snout.rotation.z = -Math.PI / 2; snout.position.set(1.0, -.04, 0); pig.add(snout);
-    var dent = new THREE.MeshPhysicalMaterial({color: 0xcfcfd6, roughness: .4, clearcoat: .6});
-    [-.075, .075].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.04, 24, 16), dent); n.scale.set(.22, 1.15, .7); n.position.set(1.326, -.03, z); pig.add(n); });   // narinas rasas
-    // olhos sobre a superfície do corpo
-    var eyeMat = new THREE.MeshPhysicalMaterial({color: 0x020203, roughness: .12, metalness: 0, clearcoat: .5, clearcoatRoughness: .04, envMapIntensity: .3});
-    [1, -1].forEach(function(s){
-      var pos = onBody(s > 0 ? Math.PI * .8 : Math.PI * 1.2, Math.PI * .35, 1.0);
-      var e = new THREE.Mesh(new THREE.SphereGeometry(.088, 48, 32), eyeMat);
-      e.position.copy(pos); e.scale.set(1, 1.12, .62);   // cúpula brilhante meio embutida
-      e.lookAt(pos.clone().add(new THREE.Vector3(pos.x / 1.21, pos.y, pos.z).normalize())); pig.add(e);
-    });
-    // orelhas em aba dobrada, com bordas arredondadas
-    // orelhas: abas arredondadas com volume (cone achatado, ponta suave), inclinadas para frente
-    var earG = new THREE.ConeGeometry(.17, .3, 48, 8); earG.translate(0, .15, 0);
-    var ep = earG.attributes.position;
-    for (var ei = 0; ei < ep.count; ei++){ var ey = ep.getY(ei), k = ey / .3; ep.setZ(ei, ep.getZ(ei) * (.42 - .1 * k)); ep.setX(ei, ep.getX(ei) + Math.pow(k, 2) * .04); }
-    earG.computeVertexNormals();
-    [1, -1].forEach(function(s){
-      var ear = new THREE.Mesh(earG, ceramic);
-      var at = onBody(s > 0 ? Math.PI * .7 : Math.PI * 1.3, Math.PI * .22, .93);
-      ear.position.copy(at); ear.rotation.set(s * .3, s * .45, -.5); pig.add(ear);
-    });
-    // mini coroa: uma peça só (silhueta com 5 pontas curvada em anel), ouro polido e pedras coloridas
-    (function(){
-      var gold = new THREE.MeshPhysicalMaterial({color: 0xdca12a, metalness: 1, roughness: .17, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.9, emissive: 0x2a1700, emissiveIntensity: .25, side: THREE.DoubleSide});
-      function gem(c){ return new THREE.MeshPhysicalMaterial({color: c, emissive: c, emissiveIntensity: .08, roughness: .06, metalness: .1, clearcoat: 1, clearcoatRoughness: .01, envMapIntensity: .9}); }
-      var R0 = .19, H = .1, N = 5, C = Math.PI * 2 * R0, seg = C / N, spikeH = .13;
-      function topY(th){ var t = ((th / (Math.PI * 2) * N) % 1 + 1) % 1; return H + spikeH * Math.max(0, 1 - Math.abs(t - .5) * 2); }   // pontas retas
-      // casca lisa: grade fina ao redor (sem facetas), altura segue a silhueta das pontas
-      var shell = new THREE.PlaneGeometry(1, 1, 400, 6), sp = shell.attributes.position;
-      for (var v = 0; v < sp.count; v++){
-        var u = sp.getX(v) + .5, w = sp.getY(v) + .5, th = u * Math.PI * 2, y = w * topY(th), r = R0 + .004 * (1 - w);
-        sp.setXYZ(v, Math.sin(th) * r, y, Math.cos(th) * r);
+
+    /* ---- camada 3D: moeda e coroa, na mesma escala de pixels dos quadros ---- */
+    var renderer = null, scene, cam, coin, crownPivot, crownSpin;
+    try { renderer = (typeof THREE !== 'undefined') ? new THREE.WebGLRenderer({canvas: c3, antialias: true, alpha: true}) : null; } catch (e){ renderer = null; }
+    if (renderer){
+      renderer.setPixelRatio(Math.min(2.5, window.devicePixelRatio || 1));
+      renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.localClippingEnabled = true;
+      scene = new THREE.Scene();
+      cam = new THREE.OrthographicCamera(0, W, TOP, -H, -2000, 2000); cam.position.z = 1000;   // y do mundo = -y da imagem
+      var env = new THREE.Scene(); env.background = new THREE.Color(0x0b0b0d);
+      function pane(w, h, x, y, z, rx, ry, c){ var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide})); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); }
+      pane(8, 5, 0, 6, 1, -Math.PI / 2, 0, 0xffffff); pane(1.6, 6, 5, 2, 3, 0, -Math.PI / 2.6, 0xf2f4ff); pane(1.2, 5, -5.5, 1.5, 1, 0, Math.PI / 2.2, 0xdfe6f0); pane(10, 3, 0, 1.5, 8, 0, Math.PI, 0x8a8c92); pane(20, 20, 0, -3, 0, -Math.PI / 2, 0, 0x16161a);
+      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .015).texture;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1a1f, .35));
+      var key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(-.4, 1, .7); scene.add(key);
+      var aniso = renderer.capabilities.getMaxAnisotropy();
+      function tex(cv){ var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = aniso; return t; }
+      var peng = new Image(); peng.src = 'assets/pinguim.png';
+
+      // moeda (verso com o pinguim em relevo, frente com o 5)
+      function face(g, w, h, kind){
+        var cx = w / 2, cy = h / 2, R = w / 2, base = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
+        base.addColorStop(0, '#fbfbfc'); base.addColorStop(.6, '#d9dbe0'); base.addColorStop(1, '#a9acb3'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+        g.lineWidth = R * .08; g.strokeStyle = '#c4c6cc'; g.beginPath(); g.arc(cx, cy, R * .93, 0, 6.283); g.stroke();
+        g.lineWidth = R * .015; g.strokeStyle = '#8e9198'; g.beginPath(); g.arc(cx, cy, R * .86, 0, 6.283); g.stroke();
+        g.fillStyle = '#9a9da4'; for (var i = 0; i < 72; i++){ var a = i / 72 * 6.283; g.beginPath(); g.arc(cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .8, R * .012, 0, 6.283); g.fill(); }
+        if (kind === 'front'){ g.fillStyle = '#6f727a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.font = '800 ' + (R * .9) + 'px Manrope, Arial, sans-serif'; g.fillText('5', cx, cy - R * .06);
+          g.font = '700 ' + (R * .13) + 'px Manrope, Arial, sans-serif'; g.fillText('P L A Z Z A', cx, cy + R * .5);
+          g.font = '600 ' + (R * .09) + 'px Manrope, Arial, sans-serif'; g.fillText('2026', cx, cy - R * .6); }
       }
-      shell.computeVertexNormals();
-      var crown = new THREE.Group(), inner = new THREE.Group(); crown.add(inner); inner.position.y = -H / 2;
-      inner.add(new THREE.Mesh(shell, gold));
-      // borda superior polida: um tubo arredondado contornando todas as pontas
-      var edge = []; for (var e = 0; e < 400; e++){ var th2 = e / 400 * Math.PI * 2; edge.push(new THREE.Vector3(Math.sin(th2) * R0, topY(th2), Math.cos(th2) * R0)); }
-      inner.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge, true, 'catmullrom', 0), 800, .009, 12, true), gold));
-      // aros da faixa
-      var rimB = new THREE.Mesh(new THREE.TorusGeometry(R0 + .006, .015, 16, 128), gold); rimB.rotation.x = Math.PI / 2; rimB.position.y = .006; inner.add(rimB);
-      var rimT = new THREE.Mesh(new THREE.TorusGeometry(R0 + .005, .009, 12, 128), gold); rimT.rotation.x = Math.PI / 2; rimT.position.y = H - .01; inner.add(rimT);
-      var cols = [0xe8164f, 0x1f6dff, 0x0fbf7a, 0x8b3dff, 0xff8a00];
-      for (var j = 0; j < N; j++){
-        var a = (j + .5) * seg / R0;                                  // ângulo do pico
-        var tipY = -H / 2 + H + spikeH + .016, rr = R0;
-        var ball = new THREE.Mesh(new THREE.SphereGeometry(.026, 32, 24), gem(cols[j]));   // pedra redonda no bico
-        ball.position.set(Math.sin(a) * rr, tipY, Math.cos(a) * rr); crown.add(ball);
-        var cab = new THREE.Mesh(new THREE.SphereGeometry(.03, 32, 24), gem(cols[(j + 2) % N]));   // cabochão na faixa
-        cab.scale.set(1, 1.25, .45); var ca = a; cab.position.set(Math.sin(ca) * (R0 + .022), 0, Math.cos(ca) * (R0 + .022)); cab.lookAt(Math.sin(ca) * 3, 0, Math.cos(ca) * 3); crown.add(cab);
-        var d = new THREE.Mesh(new THREE.OctahedronGeometry(.018, 0), gem(0xffffff)); var da = a + Math.PI / N;   // brilhante entre pedras
-        d.position.set(Math.sin(da) * (R0 + .02), .005, Math.cos(da) * (R0 + .02)); d.lookAt(Math.sin(da) * 3, .005, Math.cos(da) * 3); d.scale.set(1, 1.3, .5); crown.add(d);
-      }
-      var at = onBody(Math.PI, Math.PI * .17, 1), n = new THREE.Vector3(at.x / 1.21, at.y, at.z).normalize();
-      crown.position.copy(at).addScaledVector(n, .05);
-      crown.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
-      crown.rotateZ(.1);
-      pig.add(crown);
-    })();
+      var fC = document.createElement('canvas'); fC.width = fC.height = 512; face(fC.getContext('2d'), 512, 512, 'front'); var fT = tex(fC);
+      var bC = document.createElement('canvas'); bC.width = bC.height = 512; var bT = tex(bC);
+      function drawBack(){ var g = bC.getContext('2d'); face(g, 512, 512, 'back');
+        if (peng.complete && peng.naturalWidth){ var pw = 287, ph = pw * peng.naturalHeight / peng.naturalWidth, px = (512 - pw) / 2, py = (512 - ph) / 2 + 6;
+          var t = document.createElement('canvas'); t.width = t.height = 512; var tg = t.getContext('2d');
+          [['rgba(70,72,78,.55)', 3, 4], ['rgba(255,255,255,.8)', -2, -2], ['#7d8088', 0, 0]].forEach(function(l){ tg.clearRect(0, 0, 512, 512); tg.globalCompositeOperation = 'source-over'; tg.drawImage(peng, px + l[1], py + l[2], pw, ph); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = l[0]; tg.fillRect(0, 0, 512, 512); g.drawImage(t, 0, 0); }); }
+        bT.needsUpdate = true; render3d(); }
+      drawBack(); peng.addEventListener('load', drawBack);
+      var eC = document.createElement('canvas'); eC.width = 1024; eC.height = 32; (function(g){ for (var x = 0; x < 1024; x += 4){ g.fillStyle = (x / 4) % 2 ? '#c9cbd1' : '#8f9299'; g.fillRect(x, 0, 4, 32); } })(eC.getContext('2d'));
+      var eT = tex(eC); eT.wrapS = THREE.RepeatWrapping;
+      var clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), SLOT_Y);   // some ao passar da fenda
+      function metal(map, bump){ return new THREE.MeshStandardMaterial({map: map, bumpMap: bump || null, bumpScale: 2, metalness: .85, roughness: .3, clippingPlanes: [clip]}); }
+      var COIN_R = 44, COIN_T = 9;
+      var cm = new THREE.Mesh(new THREE.CylinderGeometry(COIN_R, COIN_R, COIN_T, 96), [metal(eT), metal(bT, bT), metal(fT, fT)]);
+      cm.rotation.x = Math.PI / 2; coin = new THREE.Group(); coin.add(cm); scene.add(coin);
 
-    // patinhas torneadas com base arredondada
-    var legProf = [[0, -.2], [.14, -.2], [.2, -.188], [.228, -.155], [.235, -.1], [.228, .08], [.21, .3], [.18, .45]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
-    var legG = new THREE.LatheGeometry(legProf, 64);
-    [[.52, .42], [.52, -.42], [-.52, .42], [-.52, -.42]].forEach(function(p){ var leg = new THREE.Mesh(legG, ceramic); leg.position.set(p[0], -.8, p[1]); pig.add(leg); });
-    // rabinho enrolado
-    var tailPts = [];
-    for (var ti = 0; ti <= 70; ti++){ var tt = ti / 70, ang = tt * Math.PI * 3.4, rad = .16 * (1 - tt * .5);
-      tailPts.push(new THREE.Vector3(-.05 - tt * .2, Math.sin(ang) * rad + tt * .05, (Math.cos(ang) - 1) * rad)); }
-    var tail = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tailPts), 200, .042, 24, false), ceramic);
-    var tip = new THREE.Mesh(new THREE.SphereGeometry(.042, 24, 16), ceramic); tip.position.copy(tailPts[tailPts.length - 1]); tail.add(tip);
-    tail.position.set(-1.08, .16, 0); pig.add(tail);   // rabinho enrolado em espiral
-    // sombra no chão
-    var shC = document.createElement('canvas'); shC.width = shC.height = 256; (function(g){ var gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); })(shC.getContext('2d'));
-    var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshBasicMaterial({map: texFrom(shC), transparent: true, depthWrite: false}));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.0; scene.add(shadow);
-    var ground = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({opacity: .45}));
-    ground.rotation.x = -Math.PI / 2; ground.position.y = -.999; ground.receiveShadow = true; scene.add(ground);
-
-    /* ---- moeda ---- */
-    var coinR = .36, coinT = .07;
-    function face(g, w, h, kind){
-      var cx = w / 2, cy = h / 2, R = w / 2;
-      var base = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
-      base.addColorStop(0, '#fbfbfc'); base.addColorStop(.6, '#d9dbe0'); base.addColorStop(1, '#a9acb3');
-      g.fillStyle = base; g.fillRect(0, 0, w, h);
-      g.lineWidth = R * .08; g.strokeStyle = '#c4c6cc'; g.beginPath(); g.arc(cx, cy, R * .93, 0, 6.283); g.stroke();
-      g.lineWidth = R * .015; g.strokeStyle = '#8e9198'; g.beginPath(); g.arc(cx, cy, R * .86, 0, 6.283); g.stroke();
-      g.fillStyle = '#9a9da4';
-      for (var i = 0; i < 72; i++){ var a = i / 72 * 6.283; g.beginPath(); g.arc(cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .8, R * .012, 0, 6.283); g.fill(); }
-      if (kind === 'front'){
-        g.fillStyle = '#6f727a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.font = '800 ' + (R * .9) + 'px Manrope, Arial, sans-serif'; g.fillText('5', cx, cy - R * .06);
-        g.font = '700 ' + (R * .13) + 'px Manrope, Arial, sans-serif'; g.fillText('P L A Z Z A', cx, cy + R * .5);
-        g.font = '600 ' + (R * .09) + 'px Manrope, Arial, sans-serif'; g.fillText('2026', cx, cy - R * .6);
-      }
+      // mini coroa: casca lisa com pontas retas, borda arredondada, ouro polido e pedras coloridas
+      (function(){
+        var gold = new THREE.MeshPhysicalMaterial({color: 0xdca12a, metalness: 1, roughness: .17, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.9, emissive: 0x2a1700, emissiveIntensity: .25, side: THREE.DoubleSide});
+        function gem(c){ return new THREE.MeshPhysicalMaterial({color: c, emissive: c, emissiveIntensity: .12, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .6}); }
+        var R0 = 52, HB = 28, NP = 5, SP = 36;
+        function topY(th){ var t = ((th / (Math.PI * 2) * NP) % 1 + 1) % 1; return HB + SP * Math.max(0, 1 - Math.abs(t - .5) * 2); }
+        var shell = new THREE.PlaneGeometry(1, 1, 400, 6), sp = shell.attributes.position;
+        for (var v = 0; v < sp.count; v++){ var u = sp.getX(v) + .5, w = sp.getY(v) + .5, th = u * Math.PI * 2, y = w * topY(th), r = R0 + 1.2 * (1 - w); sp.setXYZ(v, Math.sin(th) * r, y, Math.cos(th) * r); }
+        shell.computeVertexNormals();
+        crownSpin = new THREE.Group(); var inner = new THREE.Group(); crownSpin.add(inner);
+        inner.add(new THREE.Mesh(shell, gold));
+        var edge = []; for (var e = 0; e < 400; e++){ var t2 = e / 400 * Math.PI * 2; edge.push(new THREE.Vector3(Math.sin(t2) * R0, topY(t2), Math.cos(t2) * R0)); }
+        inner.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge, true, 'catmullrom', 0), 800, 2.5, 12, true), gold));
+        var rb = new THREE.Mesh(new THREE.TorusGeometry(R0 + 1.6, 4, 16, 128), gold); rb.rotation.x = Math.PI / 2; rb.position.y = 1.6; inner.add(rb);
+        var rt = new THREE.Mesh(new THREE.TorusGeometry(R0 + 1.4, 2.4, 12, 128), gold); rt.rotation.x = Math.PI / 2; rt.position.y = HB - 2.7; inner.add(rt);
+        var cols = [0xe8164f, 0x1f6dff, 0x0fbf7a, 0x8b3dff, 0xff8a00];
+        for (var j = 0; j < NP; j++){
+          var a = (j + .5) / NP * Math.PI * 2;
+          var ball = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 24), gem(cols[j])); ball.position.set(Math.sin(a) * R0, HB + SP + 4.3, Math.cos(a) * R0); inner.add(ball);
+          var cab = new THREE.Mesh(new THREE.SphereGeometry(8, 32, 24), gem(cols[(j + 2) % NP])); cab.scale.set(1, 1.25, .45);
+          cab.position.set(Math.sin(a) * (R0 + 6), HB * .5, Math.cos(a) * (R0 + 6)); cab.lookAt(Math.sin(a) * 900, HB * .5, Math.cos(a) * 900); inner.add(cab);
+          var d = new THREE.Mesh(new THREE.OctahedronGeometry(4.8, 0), gem(0xffffff)); var da = a + Math.PI / NP;
+          d.position.set(Math.sin(da) * (R0 + 5), HB * .5, Math.cos(da) * (R0 + 5)); d.lookAt(Math.sin(da) * 900, HB * .5, Math.cos(da) * 900); d.scale.set(1, 1.3, .5); inner.add(d);
+        }
+        crownPivot = new THREE.Group(); crownPivot.add(crownSpin); crownPivot.rotation.x = .32; crownPivot.rotation.z = .08; scene.add(crownPivot);
+      })();
     }
-    var frontC = document.createElement('canvas'); frontC.width = frontC.height = 512; face(frontC.getContext('2d'), 512, 512, 'front'); var frontTex = texFrom(frontC);
-    var backC = document.createElement('canvas'); backC.width = backC.height = 512; var backTex = texFrom(backC);
-    function drawBack(){
-      var g = backC.getContext('2d'), w = 512, h = 512; face(g, w, h, 'back');
-      if (peng.complete && peng.naturalWidth){
-        var pw = w * .56, ph = pw * peng.naturalHeight / peng.naturalWidth, px = (w - pw) / 2, py = (h - ph) / 2 + 6;
-        var tmp = document.createElement('canvas'); tmp.width = w; tmp.height = h; var t = tmp.getContext('2d');
-        function tinted(col, dx, dy){ t.clearRect(0, 0, w, h); t.globalCompositeOperation = 'source-over'; t.drawImage(peng, px + dx, py + dy, pw, ph); t.globalCompositeOperation = 'source-in'; t.fillStyle = col; t.fillRect(0, 0, w, h); g.drawImage(tmp, 0, 0); }
-        tinted('rgba(70,72,78,.55)', 3, 4); tinted('rgba(255,255,255,.8)', -2, -2); tinted('#7d8088', 0, 0);
-      }
-      backTex.needsUpdate = true;
-    }
-    drawBack();
-    peng.addEventListener('load', function(){ drawBack(); paintSkin(); render(); });
-    var edgeC = document.createElement('canvas'); edgeC.width = 1024; edgeC.height = 32; (function(g){ for (var x = 0; x < 1024; x += 4){ g.fillStyle = (x / 4) % 2 ? '#c9cbd1' : '#8f9299'; g.fillRect(x, 0, 4, 32); } })(edgeC.getContext('2d'));
-    var edgeTex = texFrom(edgeC); edgeTex.wrapS = THREE.RepeatWrapping;
-    var clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -slotY);
-    function metal(map, bump){ return new THREE.MeshStandardMaterial({map: map, bumpMap: bump || null, bumpScale: .012, metalness: .85, roughness: .3, clippingPlanes: [clip]}); }
-    var coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(coinR, coinR, coinT, 96), [metal(edgeTex), metal(backTex, backTex), metal(frontTex, frontTex)]);
-    coinMesh.rotation.x = Math.PI / 2;
-    var coin = new THREE.Group(); coin.add(coinMesh); scene.add(coin);
-    coinMesh.castShadow = true;
-    pig.traverse(function(o){ if (o.isMesh){ o.castShadow = true; o.receiveShadow = false; } });
-
-    /* ---- tamanho, render e posição do "+R$ 5" sobre a fenda ---- */
-    var proj = new THREE.Vector3();
-    function resize(){
-      var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
-      renderer.setSize(w, h, false); camera.aspect = w / h;
-      var asp = w / h; camera.position.z = asp < .9 ? 8.6 * Math.min(1.25, (.9 / asp) * .8) : (asp > 1.1 && w < 700 ? 7.2 : 8.6);
-      camera.updateProjectionMatrix(); render();
-    }
-    function render(){
-      renderer.render(scene, camera);
-      proj.set(0, slotY + pig.position.y, 0).project(camera);
-      chip.style.left = ((proj.x + 1) / 2 * stage.clientWidth) + 'px';
-      chip.style.top = ((1 - proj.y) / 2 * stage.clientHeight) + 'px';
-    }
-    window.addEventListener('resize', resize);
+    function render3d(){ if (renderer && cam) renderer.render(scene, cam); }
+    window.addEventListener('resize', layout);
 
     function clamp(v){ return Math.max(0, Math.min(1, v)); }
     function sstep(t){ t = clamp(t); return t * t * (3 - 2 * t); }
@@ -1272,28 +1177,34 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       } else if (chipTl){ chipTl.kill(); gsap.set(chip, {opacity: 0}); }
     }
 
-    var hoverY = slotY + coinR + .2, sinkY = slotY - coinR - .1;
+    var hoverY = SLOT_Y - COIN_R_() - 22, sinkY = SLOT_Y + COIN_R_() + 10;
+    function COIN_R_(){ return 44; }
     function apply(p){
       var a = clamp(p / .62), b = (p - .54) / .3, c = (p - .82) / .16;
-      // cofrinho gira devagar até ficar de lado, com o pinguim de frente
-      pig.rotation.y = .9 * (1 - eio(a)) - .05; pig.rotation.x = .06 * (1 - eio(a));
-      // moeda: um só movimento — cai girando, desacelera sobre a fenda e desliza para dentro
-      var y = 3.4 + (hoverY - 3.4) * eout(a) - (hoverY - sinkY) * eio(b);
-      coin.position.set(0, y + Math.sin(sstep(a) * Math.PI) * .05, 0);
-      coin.rotation.y = (1 - eout(a)) * Math.PI * 6;
-      coin.rotation.z = Math.sin(eout(a) * Math.PI) * .2 * (1 - sstep(b));
-      // pulinho do cofrinho
+      curF = Math.round(eio(a) * (N - 1));                                   // giro do cofrinho = quadros do vídeo
       var hop = Math.sin(clamp(c) * Math.PI) * (1 - clamp(c) * .3);
-      pig.position.y = hop * .1; body.scale.y = 1 - hop * .045; body.scale.x = 1.2 + hop * .035;
-      shadow.scale.setScalar(1 - hop * .1);
+      hopY = -hop * 22; squash = hop * .035;
+      draw2d();
+      chip.style.left = (SLOT_X * k) + 'px'; chip.style.top = ((TOP + SLOT_Y + hopY) * k) + 'px';
+      if (renderer){
+        // moeda: cai girando, desacelera sobre a fenda e desliza para dentro
+        var y = (-TOP - 80) + (hoverY - (-TOP - 80)) * eout(a) + (sinkY - hoverY) * eio(b);
+        coin.position.set(SLOT_X, -(y + Math.sin(sstep(a) * Math.PI) * 6), 40);
+        coin.rotation.y = (1 - eout(a)) * Math.PI * 6;
+        coin.rotation.z = Math.sin(eout(a) * Math.PI) * .2 * (1 - sstep(b));
+        // coroa acompanha a cabeça em cada quadro e gira junto com o cofrinho
+        var an = ANCH[curF];
+        crownPivot.position.set(an[0], -(an[1] + hopY) + 18, 60);
+        crownSpin.rotation.y = curF / (N - 1) * Math.PI;
+        render3d();
+      }
       deposit(b >= .96);
-      render();
     }
-    resize(); setVal();
+    layout(); setVal();
     if (!animate){ apply(1); return; }
     apply(0);
     var st = {p: 0};
-    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=240%', pin: true, scrub: 1.5, anticipatePin: 1, onRefresh: resize}})
+    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=240%', pin: true, scrub: 1.5, anticipatePin: 1, onRefresh: layout}})
       .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
   })();
 
