@@ -245,12 +245,12 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .save__stat .track i{display:block;height:100%;border-radius:inherit;background-color:var(--c);background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 70%);box-shadow:0 0 12px -2px var(--c);transition:width .25s}
 .save__stage{position:relative;height:100%;min-height:0}
 .save__stage{display:flex;align-items:flex-end;justify-content:center}
-.pigbox{position:relative;flex:none}
+.pigbox{position:relative;flex:none;contain:layout paint;transform:translateZ(0)}
 .pigbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 .save__chip{position:absolute;left:50%;top:30%;margin:0;translate:-50% -100%;padding:10px 18px;border-radius:999px;font-weight:800;font-size:20px;color:var(--c-up);opacity:0;pointer-events:none;
   border-color:rgba(94,230,160,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 0 24px rgba(94,230,160,.35), 0 10px 30px rgba(0,0,0,.35);text-shadow:0 0 12px rgba(94,230,160,.6);white-space:nowrap}
-.save__stat{transition:box-shadow .5s, border-color .5s}
+.save__stat{transition:box-shadow .5s, border-color .5s;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.01));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-color:rgba(255,255,255,.14)}
 .save__stat.pulse{border-color:rgba(94,230,160,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 1px rgba(94,230,160,.25), 0 0 40px rgba(94,230,160,.28)}
 @media (max-width:860px){
   .save__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:4px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:12px}
@@ -278,7 +278,7 @@ main{position:relative;z-index:1}
 .pillar p{color:var(--ink-2);font-size:15px}
 
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
-.flow li{list-style:none;padding:26px 22px;border-radius:24px;display:grid;gap:12px;align-content:start;background:var(--bg-2);border:1px solid var(--line)}
+.flow li{list-style:none;padding:26px 22px;border-radius:24px;display:grid;gap:12px;align-content:start;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .flow .n{font:500 13px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.1em}
 .flow h3{font-size:20px;font-weight:700;letter-spacing:-.015em}
 .flow p{color:var(--ink-2);font-size:15px}
@@ -998,12 +998,12 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 
   // 3) barras: entradas x saídas
   (function(){
-    var inc = [5200, 5200, 5450, 5200, 5600, 5200], out = [4870, 4870, 5620, 4590, 5140, 4300];
+    var inc = [4850, 5620, 4980, 6150, 5300, 6480], out = [4620, 5080, 5410, 4710, 5560, 4870];   // meses com subidas e descidas
     var up = tok('--c-up'), teal = tok('--c-transp'), down = tok('--c-down'), lazer = tok('--c-lazer');
     var svg = document.getElementById('barChart');
     var W = 1100, H = 290, m = {t: 30, r: 10, b: 32, l: 56};
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-    var max = 6000, iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / months.length, bw = Math.min(40, band * .22);
+    var max = 7000, iw = W - m.l - m.r, ih = H - m.t - m.b, band = iw / months.length, bw = Math.min(40, band * .22);
     function y(v){ return m.t + ih * (1 - v / max); }
     var defs = el('defs', {}, svg);
     var gu = el('linearGradient', {id: 'bgU', x1: 0, y1: 0, x2: 0, y2: 1}, defs); el('stop', {offset: 0, 'stop-color': up}, gu); el('stop', {offset: 1, 'stop-color': teal, 'stop-opacity': .55}, gu);
@@ -1020,7 +1020,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       bars.push(el('rect', {x: cxm + 4, y: y(out[i]), width: bw, height: y(0) - y(out[i]), rx: bw / 2, fill: 'url(#bgD)'}, svg));
       var t = el('text', {x: cxm, y: H - 8, 'text-anchor': 'middle'}, svg); t.textContent = mo;
       var diff = inc[i] - out[i];
-      var lab = el('text', {x: cxm, y: Math.min(y(inc[i]), y(out[i])) - 12, 'text-anchor': 'middle', style: 'fill:' + (diff >= 0 ? up : down) + ';font-weight:600'}, svg);
+      var lab = el('text', {x: cxm, y: Math.min(y(inc[i]), y(out[i])) - 22, 'text-anchor': 'middle', style: 'fill:' + (diff >= 0 ? up : down) + ';font-weight:600'}, svg);
       lab.textContent = (diff >= 0 ? '+' : '−') + Math.abs(diff).toLocaleString('pt-BR'); labs.push(lab);
       var hit = el('rect', {x: m.l + band * i, y: 0, width: band, height: H, fill: 'transparent', style: 'cursor:pointer'}, svg);
       function at(e){
@@ -1032,12 +1032,25 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       hit.addEventListener('pointermove', at); hit.addEventListener('pointerdown', at);
       hit.addEventListener('pointerleave', function(){ cols[i].setAttribute('opacity', 0); hideTip(); });
     });
+    // linhas de tendência: ligam o topo das barras e mostram as subidas e descidas de cada mês
+    function trend(vals, dx, col, dash){
+      var pts = vals.map(function(v, i){ return [m.l + band * i + band / 2 + dx, y(v) - 6]; });
+      var path = el('path', {d: smooth(pts), fill: 'none', stroke: col, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-dasharray': dash || '', 'pathLength': 1, style: 'pointer-events:none;filter:drop-shadow(0 0 6px ' + col + ')'}, svg);
+      var dots = pts.map(function(pt){ return el('circle', {cx: pt[0], cy: pt[1], r: 4, fill: '#0b0b0d', stroke: col, 'stroke-width': 2, style: 'pointer-events:none'}, svg); });
+      return {path: path, dots: dots};
+    }
+    var tIn = trend(inc, -bw / 2 - 4, up), tOut = trend(out, bw / 2 + 4, down);
     if (animate){
+      [tIn, tOut].forEach(function(t){ gsap.set(t.path, {strokeDasharray: 1, strokeDashoffset: 1}); gsap.set(t.dots, {scale: 0, transformOrigin: 'center', transformBox: 'fill-box'}); });
       gsap.set(bars, {scaleY: 0, transformOrigin: '50% 100%', transformBox: 'fill-box'});
       gsap.set(labs, {opacity: 0, y: 10});
       scrubTl(svg)
         .to(bars, {scaleY: 1, duration: 1.2, ease: 'power2.out', stagger: .1}, 0)
-        .to(labs, {opacity: 1, y: 0, duration: .6, stagger: .1, ease: 'power2.out'}, .7);
+        .to(labs, {opacity: 1, y: 0, duration: .6, stagger: .1, ease: 'power2.out'}, .7)
+        .to(tIn.path, {strokeDashoffset: 0, duration: 1.2, ease: 'power1.inOut'}, .5)
+        .to(tOut.path, {strokeDashoffset: 0, duration: 1.2, ease: 'power1.inOut'}, .65)
+        .to(tIn.dots, {scale: 1, duration: .3, stagger: .18, ease: 'power2.out'}, .55)
+        .to(tOut.dots, {scale: 1, duration: .3, stagger: .18, ease: 'power2.out'}, .7);
     }
   })();
   window.addEventListener('scroll', hideTip, {passive: true});
@@ -1053,13 +1066,19 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     var g = cv.getContext('2d');
 
     // quadros: carregam só quando a seção se aproxima e já ficam decodificados (sem travar no scroll)
-    var frames = new Array(N), started = false;
+    var src = new Array(N), frames = new Array(N), fw = 0, fh = 0, started = false;
+    // cada quadro é redimensionado UMA vez para o tamanho exato na tela; no scroll só copiamos pixels (sem reescalar)
+    function prescale(kk){
+      var im = src[kk]; if (!im || !fw) return;
+      var c = document.createElement('canvas'); c.width = fw; c.height = fh;
+      var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, fw, fh);
+      frames[kk] = c;
+    }
     function loadFrames(){
       if (started) return; started = true;
-      for (var i = 0; i < N; i++){ (function(k){
-        var im = new Image(); im.decoding = 'async'; im.src = 'assets/pig/p_' + (k < 10 ? '0' + k : k) + '.webp';
-        (im.decode ? im.decode() : Promise.resolve()).then(function(){ return window.createImageBitmap ? createImageBitmap(im) : im; }, function(){ return im; })
-          .then(function(bmp){ frames[k] = bmp; dirty = true; schedule(); }, function(){ frames[k] = im; });
+      for (var i = 0; i < N; i++){ (function(kk){
+        var im = new Image(); im.decoding = 'async'; im.src = 'assets/pig/p_' + (kk < 10 ? '0' + kk : kk) + '.webp';
+        (im.decode ? im.decode() : new Promise(function(r){ im.onload = r; })).then(function(){ src[kk] = im; prescale(kk); dirty = true; schedule(); }, function(){});
       })(i); }
     }
     if ('IntersectionObserver' in window){
@@ -1111,36 +1130,39 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     var dpr = Math.min(2, window.devicePixelRatio || 1), k = 1;
     function layout(){
       var sw = stage.clientWidth, sh = stage.clientHeight; if (!sw || !sh) return;
-      k = Math.min(sw / W, sh / (H + TOP));
-      box.style.width = (W * k) + 'px'; box.style.height = ((H + TOP) * k) + 'px';
-      cv.width = Math.round(W * k * dpr); cv.height = Math.round((H + TOP) * k * dpr);
+      var nk = Math.min(sw / W, sh / (H + TOP)), cw = Math.round(W * nk * dpr), ch = Math.round((H + TOP) * nk * dpr);
+      if (cw === cv.width && ch === cv.height){ return; }        // nada mudou: não recria (evita piscar no scroll)
+      k = nk; box.style.width = (W * k) + 'px'; box.style.height = ((H + TOP) * k) + 'px';
+      cv.width = cw; cv.height = ch;
+      fw = Math.round(W * k * dpr); fh = Math.round(H * k * dpr);
+      for (var i = 0; i < N; i++) prescale(i);
       dirty = true; draw();
     }
     window.addEventListener('resize', layout);
 
     // estado atual (só redesenha quando algo muda)
-    var S = {fv: 0, hop: 0, cy: -TOP - 80, rot: 0, tilt: 0, show: true}, dirty = true, raf = 0;
+    var S = {f: 0, hop: 0, coins: []}, dirty = true, raf = 0, lastChip = '';
     function schedule(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; draw(); }); }
+    function nearest(f){ for (var d = 0; d < N; d++){ if (frames[f - d]) return frames[f - d]; if (frames[f + d]) return frames[f + d]; } return null; }
     function draw(){
       if (!dirty) return; dirty = false;
-      var s = k * dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-      var squash = S.hop * .035, sx = 1 + squash * .7, sy = 1 - squash, hopY = -S.hop * 22;
-      // cofrinho: mistura os dois quadros vizinhos para o giro ficar contínuo
-      var f0 = Math.floor(S.fv), t = sstep((S.fv - f0 - .3) / .4), f1 = Math.min(N - 1, f0 + 1);   // mistura curta: sem 'olho duplo'
-      g.setTransform(s * sx, 0, 0, s * sy, W * k * (1 - sx) / 2 * dpr, ((TOP + H) * k * (1 - sy) + hopY * k) * dpr);
-      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      var a0 = frames[f0] || frames[f1], a1 = frames[f1];
-      if (a0){ g.globalAlpha = 1; g.drawImage(a0, 0, TOP); }
-      if (a1 && t > .02 && a1 !== a0){ g.globalAlpha = t; g.drawImage(a1, 0, TOP); }
-      g.globalAlpha = 1;
-      // moeda: só aparece acima da fenda
-      if (S.show){
-        g.setTransform(s, 0, 0, s, 0, 0);
-        g.save(); g.beginPath(); g.rect(0, 0, W, TOP + SLOT_Y + hopY); g.clip();
-        drawCoin(SLOT_X, TOP + S.cy, S.rot, S.tilt);
-        g.restore();
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      var hopY = -S.hop * 22, fr = nearest(S.f);
+      if (fr){
+        if (S.hop > .001){   // pulinho: leve achatamento só nesse instante
+          var squash = S.hop * .035, sx = 1 + squash * .7, sy = 1 - squash;
+          g.setTransform(sx, 0, 0, sy, fw * (1 - sx) / 2, cv.height * (1 - sy) + hopY * k * dpr);
+          g.drawImage(fr, 0, Math.round(TOP * k * dpr));
+          g.setTransform(1, 0, 0, 1, 0, 0);
+        } else g.drawImage(fr, 0, Math.round(TOP * k * dpr));   // cópia direta, em posição inteira
       }
-      chip.style.left = (SLOT_X * k) + 'px'; chip.style.top = ((TOP + SLOT_Y + hopY) * k) + 'px';
+      var s = k * dpr;
+      g.setTransform(s, 0, 0, s, 0, 0);
+      g.save(); g.beginPath(); g.rect(0, 0, W, TOP + SLOT_Y + hopY); g.clip();
+      for (var i = 0; i < S.coins.length; i++){ var c = S.coins[i]; if (c) drawCoin(SLOT_X, TOP + c.y, c.rot, c.tilt); }
+      g.restore();
+      var key = Math.round(SLOT_X * k) + ',' + Math.round((TOP + SLOT_Y + hopY) * k);
+      if (key !== lastChip){ lastChip = key; chip.style.left = (SLOT_X * k) + 'px'; chip.style.top = ((TOP + SLOT_Y + hopY) * k) + 'px'; }
     }
 
     function clamp(v){ return Math.max(0, Math.min(1, v)); }
@@ -1148,39 +1170,52 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     function eio(t){ t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function eout(t){ t = clamp(t); return 1 - Math.pow(1 - t, 4); }
 
-    var saved = 345, shown = {v: saved}, inside = false, chipTl = null;
+    var saved = 345, shown = {v: saved}, count = 0, chipTl = null;
     function setVal(){ valEl.textContent = 'R$ ' + Math.round(shown.v); bar.style.width = (shown.v / 500 * 100) + '%'; }
-    function deposit(on){
-      if (on === inside) return; inside = on;
-      if (!hasGsap){ shown.v = on ? saved + 5 : saved; setVal(); return; }
-      gsap.to(shown, {v: on ? saved + 5 : saved, duration: on ? 1 : .35, ease: on ? 'power2.out' : 'power1.out', onUpdate: setVal, overwrite: true});
-      if (on){
-        card.classList.add('pulse'); setTimeout(function(){ card.classList.remove('pulse'); }, 1100);
+    function deposit(n){
+      if (n === count) return; var more = n > count; count = n;
+      var target = saved + 5 * n;
+      if (!hasGsap){ shown.v = target; setVal(); return; }
+      gsap.to(shown, {v: target, duration: more ? .8 : .35, ease: more ? 'power2.out' : 'power1.out', onUpdate: setVal, overwrite: true});
+      if (more){
+        card.classList.add('pulse'); setTimeout(function(){ card.classList.remove('pulse'); }, 900);
         if (chipTl) chipTl.kill();
         chipTl = gsap.timeline()
-          .fromTo(chip, {opacity: 0, scale: .4, y: 0}, {opacity: 1, scale: 1.12, y: -34, duration: .45, ease: 'back.out(2.2)'})
-          .to(chip, {scale: 1, duration: .25, ease: 'power2.out'})
-          .to(chip, {y: -120, opacity: 0, duration: 1.1, ease: 'power2.in'}, '+=.35');
+          .fromTo(chip, {opacity: 0, scale: .4, y: 0}, {opacity: 1, scale: 1.12, y: -34, duration: .4, ease: 'back.out(2.2)'})
+          .to(chip, {scale: 1, duration: .2, ease: 'power2.out'})
+          .to(chip, {y: -110, opacity: 0, duration: .9, ease: 'power2.in'}, '+=.25');
       } else if (chipTl){ chipTl.kill(); gsap.set(chip, {opacity: 0}); }
     }
 
-    var hoverY = SLOT_Y - COIN_R - 18, sinkY = SLOT_Y + COIN_R + 6, startY = -TOP + COIN_R * .2 - 120;
+    // três moedas, uma depois da outra: cada uma cai girando, para sobre a fenda e entra
+    var COINS = [{s: .06, len: .4}, {s: .44, len: .22}, {s: .66, len: .22}];
+    var hoverY = SLOT_Y - COIN_R - 18, sinkY = SLOT_Y + COIN_R + 6, startY = -TOP - COIN_R - 20;
     function apply(p){
-      var a = clamp(p / .62), b = (p - .54) / .3, c = (p - .82) / .16;
-      S.fv = eio(a) * (N - 1);
-      S.hop = Math.sin(clamp(c) * Math.PI) * (1 - clamp(c) * .3);
-      S.cy = startY + (hoverY - startY) * eout(a) + (sinkY - hoverY) * eio(b) + Math.sin(sstep(a) * Math.PI) * -6;
-      S.rot = (1 - eout(a)) * Math.PI * 6;
-      S.tilt = Math.sin(eout(a) * Math.PI) * .18 * (1 - sstep(b));
-      S.show = b < 1.02;
-      dirty = true; schedule();
-      deposit(b >= .96);
+      var a = clamp(p / .38);
+      var f = Math.round(eio(a) * (N - 1));
+      var hop = 0, n = 0, coins = [];
+      COINS.forEach(function(c, i){
+        var q = (p - c.s) / c.len;
+        if (q >= 1){ n++; }
+        var e = (p - c.s - c.len) / .06; if (e > 0 && e < 1) hop = Math.max(hop, Math.sin(e * Math.PI) * (1 - e * .3));
+        if (q <= 0 || q >= 1) return;
+        var fall = clamp(q / .68), sink = clamp((q - .68) / .32);
+        coins.push({
+          y: startY + (hoverY - startY) * eout(fall) + (sinkY - hoverY) * eio(sink) - Math.sin(sstep(fall) * Math.PI) * 6,
+          rot: (1 - eout(fall)) * Math.PI * (i ? 4 : 6),
+          tilt: Math.sin(eout(fall) * Math.PI) * .18 * (1 - sstep(sink))
+        });
+      });
+      var changed = f !== S.f || Math.abs(hop - S.hop) > .001 || coins.length || S.coins.length;
+      S.f = f; S.hop = hop; S.coins = coins;
+      if (changed){ dirty = true; schedule(); }
+      deposit(n);
     }
     layout(); setVal();
     if (!animate){ loadFrames(); apply(1); return; }
     apply(0);
     var st = {p: 0};
-    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=240%', pin: true, scrub: 1.2, anticipatePin: 1, onRefresh: layout}})
+    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=320%', pin: true, scrub: .8, anticipatePin: 1, onRefresh: layout}})
       .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
   })();
 
