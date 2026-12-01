@@ -831,7 +831,7 @@ html.modal-open{overflow:hidden}
     });
   });
 
-  var lenis = null;
+  var lenis = null, TOUCH = window.matchMedia('(pointer: coarse)').matches;
   /* ---------- cadastro: janela de vidro (sem banco de dados nesta etapa) ---------- */
   (function(){
     var box = document.getElementById('signup'), form = document.getElementById('suForm'), done = document.getElementById('suDone');
@@ -928,7 +928,7 @@ html.modal-open{overflow:hidden}
     var touch = window.matchMedia('(pointer: coarse)').matches;
     ScrollTrigger.config({ignoreMobileResize: true});
     if (touch){
-      ScrollTrigger.normalizeScroll({allowNestedScroll: true, lockAxis: true, momentum: function(self){ return Math.min(3, self.velocityY / 1000); }});
+      // rolagem 100% nativa no toque (o 'normalizeScroll' segurava o dedo e dava a sensação de agarrar)
       document.querySelectorAll('a[href^="#"]:not([data-soon])').forEach(function(a){
         a.addEventListener('click', function(e){
           var id = a.getAttribute('href'); var target = id.length > 1 && document.querySelector(id);
@@ -939,7 +939,7 @@ html.modal-open{overflow:hidden}
     // computador: rolagem suave (Lenis)
     if (typeof Lenis !== 'undefined' && !touch){
       ScrollTrigger.config({ignoreMobileResize: true});
-      lenis = window.__lenis = new Lenis({duration: 1.35, easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, wheelMultiplier: .9, touchMultiplier: 1.1});
+      lenis = window.__lenis = new Lenis({lerp: .12, wheelMultiplier: 1.1, smoothWheel: true});   // resposta mais rápida à roda do mouse
       lenis.on('scroll', ScrollTrigger.update);
       gsap.ticker.add(function(t){ lenis.raf(t * 1000); });
       gsap.ticker.lagSmoothing(0);
@@ -965,7 +965,7 @@ html.modal-open{overflow:hidden}
     var tl = gsap.timeline({
       defaults: {ease: 'none'},
       scrollTrigger: {
-        trigger: '.stage', start: 'top top', end: '+=460%', pin: true, scrub: 1.2, anticipatePin: 1,
+        trigger: '.stage', start: 'top top', end: function(){ return '+=' + (TOUCH ? 190 : 260) + '%'; }, pin: true, scrub: TOUCH ? .4 : .9, anticipatePin: 1,
         invalidateOnRefresh: true,
         onUpdate: function(self){
           var pr = self.progress;
@@ -1025,7 +1025,7 @@ html.modal-open{overflow:hidden}
   var months = ['Jun','Jul','Ago','Set','Out','Nov'], monthsFull = ['Junho','Julho','Agosto','Setembro','Outubro','Novembro'];
   var animate = hasGsap && !reduce;
   // linha do tempo presa ao scroll: começa quando o gráfico está chegando na tela e avança/volta junto com a rolagem
-  function scrubTl(node){ return gsap.timeline({defaults: {ease: 'none'}, scrollTrigger: {trigger: node, start: 'top 92%', end: 'top 40%', scrub: 1.3}}); }
+  function scrubTl(node){ return gsap.timeline({defaults: {ease: 'none'}, scrollTrigger: {trigger: node, start: 'top 92%', end: 'top 40%', scrub: TOUCH ? .5 : 1}}); }
 
   // curva monotônica (sem passar dos pontos reais)
   function smooth(pts){
@@ -1387,7 +1387,7 @@ html.modal-open{overflow:hidden}
     if (!animate){ loadFrames(); apply(1); return; }
     apply(0);
     var st = {p: 0};
-    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=320%', pin: true, scrub: .8, anticipatePin: 1, onRefresh: layout}})
+    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: function(){ return '+=' + (TOUCH ? 150 : 200) + '%'; }, pin: true, scrub: TOUCH ? .4 : .7, anticipatePin: 1, onRefresh: layout}})
       .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
   })();
 
@@ -1413,13 +1413,13 @@ html.modal-open{overflow:hidden}
     document.querySelectorAll('main .sec-title, .cta h2, .sec-head .eyebrow, .lead').forEach(function(t){
       var words = splitWords(t);
       gsap.fromTo(words, {yPercent: 115, rotate: 4}, {yPercent: 0, rotate: 0, ease: 'power3.out', stagger: .045,
-        scrollTrigger: {trigger: t, start: 'top 94%', end: 'top 55%', scrub: 1.2}});
+        scrollTrigger: {trigger: t, start: 'top 94%', end: 'top 55%', scrub: TOUCH ? .4 : .9}});
     });
     // frase de apresentação: as palavras acendem uma a uma conforme a pessoa rola
     document.querySelectorAll('.fill').forEach(function(t){
       var words = splitWords(t);
       gsap.fromTo(words, {opacity: .12}, {opacity: 1, ease: 'none', stagger: .08,
-        scrollTrigger: {trigger: t, start: 'top 80%', end: 'bottom 55%', scrub: 1}});
+        scrollTrigger: {trigger: t, start: 'top 80%', end: 'bottom 55%', scrub: TOUCH ? .4 : .8}});
     });
     // subtítulos dos cartões
     document.querySelectorAll('.flow h3, .feat h3, .pillar h3').forEach(function(t){
