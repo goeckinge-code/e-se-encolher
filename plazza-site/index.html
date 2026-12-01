@@ -95,7 +95,7 @@ p{margin:0}
 .loader__word{font:800 clamp(28px,7vw,40px)/1 var(--f-display);letter-spacing:.42em;margin-right:-.42em}
 .loader__track{width:100%;height:auto;aspect-ratio:380 / 200;display:block;margin-top:-6px}
 .loader__pct{font:500 12px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.12em;margin-top:-10px}
-.loader.is-done{animation:loaderOut .9s cubic-bezier(.7,0,.2,1) forwards}
+.loader.is-done{animation:loaderOut .65s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes loaderOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
 
 /* ---------- barra de navegação ---------- */
@@ -144,8 +144,8 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   transform-style:preserve-3d;transform:rotateY(162deg) rotateX(5deg) rotateZ(-3deg);will-change:transform}
 .face,.slab{position:absolute;inset:0;border-radius:var(--rad)}
 .face{backface-visibility:hidden;-webkit-backface-visibility:hidden;background-size:100% 100%;background-repeat:no-repeat}
-.front{background-image:url("assets/phone-front.png");transform:translateZ(calc(var(--th) / 2 + .5px))}
-.back{background-image:url("assets/phone-back.png");transform:rotateY(180deg) translateZ(calc(var(--th) / 2 + .5px))}
+.front{background-image:url("assets/phone-front.webp");transform:translateZ(calc(var(--th) / 2 + .5px))}
+.back{background-image:url("assets/phone-back.webp");transform:rotateY(180deg) translateZ(calc(var(--th) / 2 + .5px))}
 .slab{transform:translateZ(var(--z));background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 .phone-shadow{position:absolute;left:12%;right:12%;bottom:-5%;height:7%;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(18px);transform:translateZ(calc(var(--th) * -3))}
 .bezel{position:absolute;left:4.4%;right:4.4%;top:2.2%;bottom:2.2%}
@@ -347,7 +347,6 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 /* Tela de carregamento: roda logo depois do próprio HTML, sem esperar as bibliotecas da página. */
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // fontes sem travar a primeira pintura
   var fl = document.createElement('link'); fl.rel = 'stylesheet';
   fl.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap';
   document.head.appendChild(fl);
@@ -367,24 +366,28 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   var flakes = [];
   for (var f = 0; f < (reduce ? 0 : 90); f++) flakes.push({x: Math.random(), y: Math.random(), r: .7 + Math.random() * 1.9, s: .15 + Math.random() * .5, w: Math.random() * 6.28, a: .2 + Math.random() * .55});
 
-  var start = performance.now(), minTime = reduce ? 300 : 3200, loaded = document.readyState === 'complete', p = 0, pv = 0, done = false, last = start;
-  var ballX = null, angle = 0, speed = 0, puffs = [], frags = [], rings = [], dots = [], breakStart = 0, BREAK_MS = 1500, popped = false;
-  window.addEventListener('load', function(){ loaded = true; });
-  setTimeout(function(){ loaded = true; }, 7000);
+  // carregamento rápido: ~1,7 s; não espera imagens pesadas
+  var start = performance.now(), minTime = reduce ? 300 : 1700, ready = document.readyState !== 'loading', p = 0, pv = 0, done = false, last = start;
+  document.addEventListener('DOMContentLoaded', function(){ ready = true; });
+  setTimeout(function(){ ready = true; }, 3500);
 
-  // tracinhos internos (ângulo inicial, comprimento), como na referência
+  var ballX = null, angle = 0, spin = 0, speed = 0, squash = 0, puffs = [], dust = [], frags = [], rings = [], breakStart = 0, BREAK_MS = 950, popped = false;
   var dashes = [[.25,.62],[1.08,.14],[1.5,.5],[2.25,.12],[2.75,.58],[3.6,.13],[4.05,.52],[4.85,.12],[5.3,.5],[6.0,.1]];
   var wob = [Math.random() * 6.28, Math.random() * 6.28];
 
-  function groundY(x){ var t = x / TW; return TH * .8 - Math.sin(t * Math.PI) * TH * .05; }
-  function lens(){
-    var x0 = TW * .03, x1 = TW * .97, n = 40, i, t, x;
+  function radius(pr){ return 6 + TH * .25 * Math.pow(pr, .95); }
+  function baseY(x){ var t = x / TW; return TH * .8 - Math.sin(t * Math.PI) * TH * .045 + Math.sin(t * 19) * 1.2; }
+  // o chão afunda um pouco onde a bola encosta
+  function groundY(x, bx, r){ var d = (x - bx) / (r * 1.1); return baseY(x) + (bx == null ? 0 : Math.exp(-d * d) * r * .1); }
+  function ground(bx, r){
+    var x0 = TW * .02, x1 = TW * .98, n = 70, i, t, x, th;
     tctx.beginPath();
-    for (i = 0; i <= n; i++){ t = i / n; x = x0 + (x1 - x0) * t; tctx.lineTo(x, groundY(x) - Math.sin(t * Math.PI) * 2.6); }
-    for (i = n; i >= 0; i--){ t = i / n; x = x0 + (x1 - x0) * t; tctx.lineTo(x, groundY(x) + Math.sin(t * Math.PI) * 2.6); }
+    for (i = 0; i <= n; i++){ t = i / n; x = x0 + (x1 - x0) * t; tctx.lineTo(x, groundY(x, bx, r) - Math.sin(t * Math.PI) * 2.4); }
+    for (i = n; i >= 0; i--){ t = i / n; x = x0 + (x1 - x0) * t;
+      th = Math.sin(t * Math.PI) * 2.4 + (bx != null && x < bx ? Math.min(1, (bx - x) / (r * 3)) * Math.max(0, 1 - (bx - x) / (TW * .5)) * r * .09 : 0); // rastro compactado atrás da bola
+      tctx.lineTo(x, groundY(x, bx, r) + th); }
     tctx.closePath(); tctx.fillStyle = '#fff'; tctx.fill();
   }
-  function radius(pr){ return 6 + TH * .27 * Math.pow(pr, 1.05); }
   function wobR(th, rot){ return 1 + .032 * Math.sin(3 * (th - rot) + wob[0]) + .022 * Math.sin(5 * (th - rot) + wob[1]); }
 
   function drawSky(dt){
@@ -398,116 +401,115 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     sctx.globalAlpha = 1;
   }
 
-  // bola: contorno grosso e levemente irregular + tracinhos internos que giram com ela
-  function drawBall(x, cy, r, rot, sx, sy){
+  function drawBall(x, gy, r, rot, sx, sy){
     var lw = Math.max(2.2, r * .11);
-    tctx.save(); tctx.translate(x, cy + r); tctx.scale(sx, sy); tctx.translate(0, -r);
+    tctx.save(); tctx.translate(x, gy); tctx.scale(sx, sy); tctx.translate(0, -r);
     tctx.beginPath();
     for (var i = 0; i <= 64; i++){ var th = i / 64 * 6.283, rr = r * wobR(th, rot); tctx.lineTo(Math.cos(th) * rr, Math.sin(th) * rr); }
     tctx.closePath(); tctx.fillStyle = '#050506'; tctx.fill();
     tctx.strokeStyle = '#fff'; tctx.lineWidth = lw; tctx.lineJoin = 'round'; tctx.stroke();
     if (r > 7){
       tctx.lineCap = 'round'; tctx.lineWidth = Math.max(1.6, r * .075);
-      for (var d = 0; d < dashes.length; d++){
-        var a = dashes[d][0] + rot, len = dashes[d][1];
-        tctx.beginPath(); tctx.arc(0, 0, r * .74, a, a + len); tctx.stroke();
-      }
+      for (var d = 0; d < dashes.length; d++){ var a = dashes[d][0] + rot; tctx.beginPath(); tctx.arc(0, 0, r * .74, a, a + dashes[d][1]); tctx.stroke(); }
     }
     tctx.restore();
   }
 
-  function speedLines(x, cy, r, s){
-    if (s < .04) return;
-    tctx.strokeStyle = '#fff'; tctx.lineCap = 'round'; tctx.lineWidth = Math.max(1.6, r * .07);
-    tctx.globalAlpha = Math.min(.9, s * 4);
-    [[-.45, .9], [0, 1.25], [.42, .7]].forEach(function(l){
-      var y = cy + l[0] * r, len = r * .55 * l[1] * Math.min(1.4, s * 5), x0 = x - r * 1.25;
-      tctx.beginPath(); tctx.moveTo(x0, y); tctx.lineTo(x0 - len, y); tctx.stroke();
-    });
-    tctx.globalAlpha = 1;
+  // nuvem de neve: bolhas brancas com borda escura (lê como volume, no traço da logo)
+  function blob(x, y, r, a){
+    tctx.globalAlpha = a;
+    tctx.beginPath(); tctx.arc(x, y, r, 0, 6.283);
+    tctx.fillStyle = '#fff'; tctx.fill();
+    tctx.lineWidth = Math.max(1.4, r * .22); tctx.strokeStyle = '#050506'; tctx.stroke();
+  }
+  var travel = 0;
+  function spawnSpray(x, gy, r, dx){
+    travel += dx;
+    var every = Math.max(2.4, r * .2);          // uma lufada a cada trecho percorrido
+    while (travel > every){
+      travel -= every;
+      var n = 2 + (Math.random() < .5 ? 1 : 0);
+      for (var i = 0; i < n; i++){
+        var sz = Math.max(2.4, r * (.1 + Math.random() * .13));
+        puffs.push({x: x - r * (.55 + Math.random() * .35), y: gy - sz * .5, vx: -(.5 + Math.random() * 1.6), vy: -(1.4 + Math.random() * 2.2) * (.6 + r / 60),
+                    r: sz, gr: .006, life: 1, decay: 1 / (520 + Math.random() * 320)});
+      }
+      dust.push({x: x - r * .7, y: gy - 2, vx: -(.3 + Math.random()), vy: -(.6 + Math.random() * 1.5), r: .8 + Math.random() * 1.4, life: 1});
+      if (Math.random() < .35) puffs.push({x: x + r * .9, y: gy - 1, vx: .4 + Math.random() * .6, vy: -(.3 + Math.random() * .5), r: Math.max(2, r * .07), gr: 0, life: .8, decay: 1 / 380});
+    }
   }
 
   function step(dt){
-    var g = dt / 16;
-    tctx.strokeStyle = '#fff'; tctx.fillStyle = '#fff'; tctx.lineCap = 'round';
-    for (var i = puffs.length - 1; i >= 0; i--){ // nuvenzinhas de neve em traço
-      var q = puffs[i]; q.x += q.vx * g; q.y += q.vy * g; q.vy += .05 * g; q.r += q.gr * g; q.life -= dt / 700;
-      if (q.life <= 0){ puffs.splice(i, 1); continue; }
-      tctx.globalAlpha = q.life; tctx.lineWidth = q.w;
-      tctx.beginPath(); tctx.arc(q.x, q.y, q.r, 0, 6.283); q.fill ? tctx.fill() : tctx.stroke();
-    }
-    for (var j = frags.length - 1; j >= 0; j--){ // pedaços do contorno voando
-      var fr = frags[j]; fr.x += fr.vx * g; fr.y += fr.vy * g; fr.vy += .17 * g; fr.rot += fr.vr * g; fr.life -= dt / 1000;
-      if (fr.life <= 0){ frags.splice(j, 1); continue; }
-      tctx.globalAlpha = Math.min(1, fr.life * 1.6); tctx.lineWidth = fr.w;
-      tctx.beginPath(); tctx.arc(fr.x, fr.y, fr.r, fr.a + fr.rot, fr.a + fr.rot + fr.len); tctx.stroke();
-    }
-    for (var k = rings.length - 1; k >= 0; k--){
-      var rg = rings[k]; rg.r += rg.v * g; rg.v *= .94; rg.life -= dt / 900;
-      if (rg.life <= 0){ rings.splice(k, 1); continue; }
-      tctx.globalAlpha = rg.life * .8; tctx.lineWidth = rg.w;
-      tctx.beginPath(); tctx.arc(rg.x, rg.y, rg.r, 0, 6.283); tctx.stroke();
-    }
+    var g = dt / 16, i;
+    for (i = dust.length - 1; i >= 0; i--){ var d = dust[i]; d.x += d.vx * g; d.y += d.vy * g; d.vy += .09 * g; d.life -= dt / 700;
+      if (d.life <= 0){ dust.splice(i, 1); continue; } tctx.globalAlpha = d.life; tctx.fillStyle = '#fff'; tctx.beginPath(); tctx.arc(d.x, d.y, d.r, 0, 6.283); tctx.fill(); }
+    // bolhas: as mais velhas por baixo
+    for (i = puffs.length - 1; i >= 0; i--){ var q = puffs[i]; q.x += q.vx * g; q.y += q.vy * g; q.vy += .11 * g; q.vx *= Math.pow(.985, g); q.r += q.gr * g * q.r; q.life -= dt * q.decay;
+      var floor = baseY(q.x) - q.r * .4; if (q.y > floor){ q.y = floor; q.vy *= -.25; q.vx *= .7; }
+      if (q.life <= 0){ puffs.splice(i, 1); } }
+    for (i = 0; i < puffs.length; i++){ var b = puffs[i], k2 = Math.min(1, b.life * 2.2); blob(b.x, b.y, b.r * (.25 + .75 * k2), 1); } // encolhe em vez de ficar cinza
+    tctx.strokeStyle = '#fff'; tctx.lineCap = 'round';
+    for (i = frags.length - 1; i >= 0; i--){ var fr = frags[i]; fr.x += fr.vx * g; fr.y += fr.vy * g; fr.vy += .17 * g; fr.rot += fr.vr * g; fr.life -= dt / 800;
+      if (fr.life <= 0){ frags.splice(i, 1); continue; }
+      tctx.globalAlpha = Math.min(1, fr.life * 1.6); tctx.lineWidth = fr.w; tctx.strokeStyle = '#fff';
+      tctx.beginPath(); tctx.arc(fr.x, fr.y, fr.r, fr.a + fr.rot, fr.a + fr.rot + fr.len); tctx.stroke(); }
+    for (i = rings.length - 1; i >= 0; i--){ var rg = rings[i]; rg.r += rg.v * g; rg.v *= .93; rg.life -= dt / 700;
+      if (rg.life <= 0){ rings.splice(i, 1); continue; }
+      tctx.globalAlpha = rg.life * .8; tctx.lineWidth = rg.w; tctx.strokeStyle = '#fff'; tctx.beginPath(); tctx.arc(rg.x, rg.y, rg.r, 0, 6.283); tctx.stroke(); }
     tctx.globalAlpha = 1;
   }
 
   function pop(x, cy, r){
     var lw = Math.max(2.2, r * .11);
-    for (var i = 0; i < 9; i++){ // contorno quebra em arcos
-      var a = i / 9 * 6.283, v = 2 + Math.random() * 2.4;
-      frags.push({x: x + Math.cos(a + .35) * r * .2, y: cy + Math.sin(a + .35) * r * .2, r: r * (.9 + Math.random() * .15), a: a, len: .55, rot: 0, vr: (Math.random() - .5) * .08,
-                  vx: Math.cos(a + .35) * v, vy: Math.sin(a + .35) * v - 2.2, w: lw, life: 1});
-    }
-    for (var d = 0; d < dashes.length; d++){ // tracinhos internos também voam
-      var b = dashes[d][0] + angle, sp = 1.5 + Math.random() * 2;
-      frags.push({x: x, y: cy, r: r * .74, a: b, len: dashes[d][1], rot: 0, vr: (Math.random() - .5) * .12,
-                  vx: Math.cos(b) * sp, vy: Math.sin(b) * sp - 1.8, w: Math.max(1.6, r * .075), life: .9});
-    }
-    rings.push({x: x, y: cy, r: r * .9, v: 3.2, w: lw * .7, life: 1}, {x: x, y: cy, r: r * .5, v: 2.2, w: lw * .5, life: .8});
-    for (var q = 0; q < 16; q++){ var an = Math.random() * 6.283, s2 = 1 + Math.random() * 3.5;
-      puffs.push({x: x, y: cy, vx: Math.cos(an) * s2, vy: Math.sin(an) * s2 - 1.5, r: 1 + Math.random() * 3, gr: .02, w: 1.5, fill: Math.random() > .4, life: 1}); }
+    for (var i = 0; i < 9; i++){ var a = i / 9 * 6.283, v = 2.4 + Math.random() * 2.6;
+      frags.push({x: x + Math.cos(a + .35) * r * .2, y: cy + Math.sin(a + .35) * r * .2, r: r * (.9 + Math.random() * .15), a: a, len: .55, rot: 0, vr: (Math.random() - .5) * .08, vx: Math.cos(a + .35) * v, vy: Math.sin(a + .35) * v - 2.4, w: lw, life: 1}); }
+    for (var d = 0; d < dashes.length; d++){ var b = dashes[d][0] + angle, sp = 1.6 + Math.random() * 2.2;
+      frags.push({x: x, y: cy, r: r * .74, a: b, len: dashes[d][1], rot: 0, vr: (Math.random() - .5) * .12, vx: Math.cos(b) * sp, vy: Math.sin(b) * sp - 2, w: Math.max(1.6, r * .075), life: .9}); }
+    rings.push({x: x, y: cy, r: r * .9, v: 3.4, w: lw * .7, life: 1});
+    for (var q = 0; q < 12; q++){ var an = -Math.PI * Math.random(), s2 = 1.2 + Math.random() * 3.4, sz = r * (.08 + Math.random() * .14);
+      puffs.push({x: x + Math.cos(an) * r * .5, y: cy + r * .5, vx: Math.cos(an) * s2, vy: Math.sin(an) * s2 - 1, r: sz, gr: .006, life: 1, decay: 1 / (500 + Math.random() * 300)}); }
   }
 
   function tick(now){
-    var dt = Math.max(0, Math.min(48, now - last)); last = now;
+    var dt = Math.max(0, Math.min(48, now - last)), g = dt / 16; last = now;
     var t = Math.max(0, Math.min(1, (now - start) / minTime));
-    var target = loaded ? t : Math.min(t, .9);
-    // mola amortecida: avança sem trancos
-    pv += (target - p) * .006 * (dt / 16); pv *= Math.pow(.82, dt / 16); p += pv;
+    var target = ready ? t : Math.min(t, .9);
+    // mola amortecida (sem trancos, chega rápido)
+    pv += (target - p) * .02 * g; pv *= Math.pow(.78, g); p += pv;
     if (p > 1) p = 1; if (p < 0) p = 0;
-    if (loaded && t >= 1 && Math.abs(1 - p) < .004) { p = 1; pv = 0; }
+    if (ready && t >= 1 && 1 - p < .006){ p = 1; pv = 0; }
     pct.textContent = Math.round(p * 100) + '%';
     drawSky(dt);
     tctx.clearRect(0, 0, TW, TH);
-    lens();
 
-    var r = radius(p), tx = TW * .17 + TW * .48 * p;
+    var r = radius(p), tx = TW * .1 + TW * .62 * p;
     if (ballX === null) ballX = tx;
-    var dx = tx - ballX; ballX = tx; angle += dx / r; speed += (dx / Math.max(1, r) * 6 - speed) * .15;
-    var bob = Math.abs(Math.sin(angle * 1.5)) * r * .025;
-    var cy = groundY(ballX) - r - bob;
+    var dx = tx - ballX; ballX = tx;
+    speed += (dx / Math.max(1, g) - speed) * .2;
+    angle += dx / r;                           // giro real pela distância percorrida
+    squash += ((Math.min(.08, speed * .03)) - squash) * .2; // achata um pouco com a velocidade
+    var gy = groundY(ballX, ballX, r);
 
     if (p < 1){
-      if (dx > .03 && Math.random() < .35 + dx * .5)
-        puffs.push({x: ballX - r * .8, y: groundY(ballX) - 2, vx: -(.4 + Math.random() * 1.2), vy: -(.6 + Math.random() * 1.4), r: 1 + Math.random() * (1 + r * .05), gr: .03, w: 1.4, fill: Math.random() > .5, life: 1});
-      step(dt); speedLines(ballX, cy, r, speed);
-      drawBall(ballX, cy, r, angle, 1, 1);
+      ground(ballX, r);
+      if (dx > 0 && !reduce) spawnSpray(ballX, gy, r, dx);
+      step(dt);
+      drawBall(ballX, gy + r * .06, r, angle, 1 + squash, 1 - squash);
     } else {
       if (!breakStart) breakStart = now;
       var k = Math.min(1, (now - breakStart) / BREAK_MS);
-      if (k < .2){ // amassa um pouco antes de estourar
-        var e = Math.sin(k / .2 * Math.PI / 2);
-        drawBall(ballX, cy, r, angle, 1 + .1 * e, 1 - .12 * e);
-      } else if (!popped){ popped = true; pop(ballX, cy, r); }
+      ground(popped ? null : ballX, r);
+      if (k < .16){ var e = Math.sin(k / .16 * Math.PI / 2); drawBall(ballX, gy + r * .06, r, angle, 1 + .12 * e, 1 - .14 * e); }
+      else if (!popped){ popped = true; pop(ballX, gy - r, r); }
       step(dt);
-      if (k > .55) finish();
+      if (k > .45) finish();
     }
-    if (!done || now - breakStart < BREAK_MS + 900) requestAnimationFrame(tick);
+    if (!done || now - breakStart < BREAK_MS + 700) requestAnimationFrame(tick);
   }
   function finish(){
     if (done) return; done = true;
     loader.classList.add('is-done');
-    setTimeout(function(){ loader.hidden = true; }, 950);
+    setTimeout(function(){ loader.hidden = true; }, 700);
     window.__plazzaLoaded = true;
     if (window.__plazzaIntro) window.__plazzaIntro();
   }
@@ -835,7 +837,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   function intro(){
     if (!hasGsap || reduce) return;
     // só aparece; depois fica parado até a pessoa rolar
-    gsap.from(phone, {opacity: 0, scale: .96, duration: 1.2, ease: 'power3.out', delay: .1});
+    gsap.from('.phone-wrap', {opacity: 0, scale: .96, duration: 1.2, ease: 'power3.out', delay: .1}); // opacidade no pai: o 3D do aparelho não achata
     gsap.from('.cap[data-i="0"] > *', {y: 22, opacity: 0, duration: 1, ease: 'expo.out', stagger: .07, delay: .2});
     gsap.from('.nav__bar', {y: -24, opacity: 0, duration: 1, ease: 'expo.out', delay: .05});
   }
