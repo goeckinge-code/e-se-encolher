@@ -93,7 +93,7 @@ p{margin:0}
 .loader__peng{width:min(210px,48vw);height:auto;filter:drop-shadow(0 12px 40px rgba(255,255,255,.14))}
 .loader__word{font:800 clamp(28px,7vw,40px)/1 var(--f-display);letter-spacing:.42em;margin-right:-.42em}
 .loader__bar{width:min(300px,72vw);height:10px;border-radius:999px;padding:2px;margin-top:10px}
-.loader__fill{display:block;height:100%;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--c-transp),var(--c-up) 55%,#fff);box-shadow:0 0 14px rgba(94,230,160,.55)}
+.loader__fill{display:block;height:100%;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#d9d9de,#ffffff);box-shadow:0 0 14px rgba(255,255,255,.55)}
 .loader__pct{font:500 12px/1 var(--f-mono);color:var(--ink-3);letter-spacing:.12em}
 .loader.is-done{animation:loaderOut .65s cubic-bezier(.7,0,.2,1) forwards}
 @keyframes loaderOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
@@ -845,7 +845,8 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   function tok(n){ return css.getPropertyValue(n).trim(); }
   var months = ['Jun','Jul','Ago','Set','Out','Nov'], monthsFull = ['Junho','Julho','Agosto','Setembro','Outubro','Novembro'];
   var animate = hasGsap && !reduce;
-  function onView(node, fn){ if (animate) ScrollTrigger.create({trigger: node, start: 'top 80%', once: true, onEnter: fn}); }
+  // linha do tempo presa ao scroll: começa quando o gráfico está chegando na tela e avança/volta junto com a rolagem
+  function scrubTl(node){ return gsap.timeline({defaults: {ease: 'none'}, scrollTrigger: {trigger: node, start: 'top 92%', end: 'top 40%', scrub: 1.3}}); }
 
   // curva monotônica (sem passar dos pontos reais)
   function smooth(pts){
@@ -933,13 +934,11 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       gsap.set(area, {y: 18, opacity: 0});
       gsap.set(dots, {scale: 0, transformOrigin: 'center', transformBox: 'fill-box'});
       big.textContent = brl(0);
-      onView(svg, function(){
-        var tl = gsap.timeline();
-        tl.to(clipRect, {attr: {width: W}, duration: 2, ease: 'power2.inOut'}, 0)
-          .to(area, {y: 0, opacity: 1, duration: 1.6, ease: 'power3.out'}, .2)
-          .to(st, {v: data[5], duration: 2, ease: 'power2.inOut', onUpdate: function(){ big.textContent = brl(st.v); }}, 0);
-        dots.forEach(function(c, i){ tl.to(c, {scale: 1, duration: .7, ease: 'back.out(2)'}, .1 + 1.75 * (i / 5)); });
-      });
+      var tl = scrubTl(svg);
+      tl.to(clipRect, {attr: {width: W}, duration: 2, ease: 'power1.inOut'}, 0)
+        .to(area, {y: 0, opacity: 1, duration: 1.7, ease: 'power2.out'}, .15)
+        .to(st, {v: data[5], duration: 2, ease: 'power1.inOut', onUpdate: function(){ big.textContent = brl(st.v); }}, 0);
+      dots.forEach(function(c, i){ tl.to(c, {scale: 1, duration: .5, ease: 'power2.out'}, .05 + 1.7 * (i / 5)); });
     }
   })();
 
@@ -989,10 +988,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       }
       draw();
       gsap.set(lis, {opacity: 0, x: 12});
-      onView(svg, function(){
-        gsap.to(st, {k: 1, duration: 2.2, ease: 'power3.inOut', onUpdate: draw, onComplete: function(){ arcs.forEach(function(a){ a.style.opacity = 1; }); center(); }});
-        gsap.to(lis, {opacity: 1, x: 0, duration: .8, stagger: .1, ease: 'power3.out', delay: .4});
-      });
+      scrubTl(svg)
+        .to(st, {k: 1, duration: 2.2, ease: 'power1.inOut', onUpdate: draw}, 0)
+        .to(lis, {opacity: 1, x: 0, duration: .9, stagger: .14, ease: 'power2.out'}, .3);
     }
   })();
 
@@ -1035,10 +1033,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     if (animate){
       gsap.set(bars, {scaleY: 0, transformOrigin: '50% 100%', transformBox: 'fill-box'});
       gsap.set(labs, {opacity: 0, y: 10});
-      onView(svg, function(){
-        gsap.to(bars, {scaleY: 1, duration: 1.4, ease: 'power3.out', stagger: {each: .07, from: 'start'}});
-        gsap.to(labs, {opacity: 1, y: 0, duration: .8, stagger: .08, delay: .7, ease: 'power3.out'});
-      });
+      scrubTl(svg)
+        .to(bars, {scaleY: 1, duration: 1.2, ease: 'power2.out', stagger: .1}, 0)
+        .to(labs, {opacity: 1, y: 0, duration: .6, stagger: .1, ease: 'power2.out'}, .7);
     }
   })();
   window.addEventListener('scroll', hideTip, {passive: true});
@@ -1077,13 +1074,14 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     var pig = new THREE.Group(), body = new THREE.Group(); pig.add(body); scene.add(pig);
     var ceramic = new THREE.MeshPhysicalMaterial({color: BASE, roughness: .26, clearcoat: 1, clearcoatRoughness: .14, envMapIntensity: .9});
     var dark = new THREE.MeshPhysicalMaterial({color: 0x101013, roughness: .22, clearcoat: 1});
+    var groove = new THREE.MeshPhysicalMaterial({color: 0x55555f, roughness: .35, clearcoat: .6});
     // pele do corpo: pinguim e sorriso pintados na própria textura (sem peça colada por cima)
     var skinC = document.createElement('canvas'); skinC.width = 2048; skinC.height = 1024;
     var skinTex = texFrom(skinC);
     function paintSkin(){
       var g = skinC.getContext('2d'); g.fillStyle = BASE; g.fillRect(0, 0, 2048, 1024);
       g.strokeStyle = '#34343a'; g.lineCap = 'round'; g.lineWidth = 9;
-      [[800, 1], [1248, -1]].forEach(function(sm){ g.beginPath(); g.arc(sm[0], 520, 70, .35 * Math.PI, .65 * Math.PI); g.stroke(); });   // sorrisos dos dois lados
+      g.lineWidth = 7; [[790, 1], [1258, -1]].forEach(function(sm){ g.beginPath(); g.arc(sm[0], 470, 80, .3 * Math.PI, .62 * Math.PI); g.stroke(); });   // sorrisos dos dois lados
       if (peng.complete && peng.naturalWidth){
         var w = 230, h = w * peng.naturalHeight / peng.naturalWidth, x = 512 - w / 2, y = 485 - h / 2;
         var t = document.createElement('canvas'); t.width = 2048; t.height = 1024; var tg = t.getContext('2d');
@@ -1094,35 +1092,41 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     }
     paintSkin();
     var bodyMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshPhysicalMaterial({map: skinTex, roughness: .26, clearcoat: 1, clearcoatRoughness: .14, envMapIntensity: .9}));
-    body.add(bodyMesh); body.scale.set(1.2, 1, 1.02);
-    function onBody(phi, th, out){ return new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * 1.2 * out, Math.cos(th) * out, Math.sin(phi) * Math.sin(th) * 1.02 * out); }
+    body.add(bodyMesh); body.scale.set(1.1, 1, 1);
+    function onBody(phi, th, out){ return new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * 1.1 * out, Math.cos(th) * out, Math.sin(phi) * Math.sin(th) * out); }
     // fenda arredondada no topo
     var slotY = .985;
-    var rr = new THREE.Shape(), sw = .7, sh = .12, r0 = .06;
+    var rr = new THREE.Shape(), sw = .62, sh = .075, r0 = .0375;
     rr.moveTo(-sw / 2 + r0, -sh / 2); rr.lineTo(sw / 2 - r0, -sh / 2); rr.absarc(sw / 2 - r0, 0, r0, -Math.PI / 2, Math.PI / 2); rr.lineTo(-sw / 2 + r0, sh / 2); rr.absarc(-sw / 2 + r0, 0, r0, Math.PI / 2, Math.PI * 1.5);
-    var slot = new THREE.Mesh(new THREE.ExtrudeGeometry(rr, {depth: .05, bevelEnabled: true, bevelThickness: .015, bevelSize: .015, bevelSegments: 4, curveSegments: 24}), dark);
-    slot.rotation.x = -Math.PI / 2; slot.position.set(0, slotY - .03, 0); body.add(slot);
+    var slot = new THREE.Mesh(new THREE.ExtrudeGeometry(rr, {depth: .012, bevelEnabled: true, bevelThickness: .006, bevelSize: .01, bevelSegments: 3, curveSegments: 24}), groove);
+    slot.rotation.x = -Math.PI / 2; slot.position.set(0, slotY + .004, 0); body.add(slot);   // fenda rasa
     // focinho torneado (frente arredondada)
-    var snoutProf = [[.45, 0], [.44, .28], [.43, .35], [.405, .405], [.36, .44], [.26, .462], [.12, .47], [0, .471]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
-    var snout = new THREE.Mesh(new THREE.LatheGeometry(snoutProf, 96), ceramic); snout.rotation.z = -Math.PI / 2; snout.position.set(1.06, -.06, 0); pig.add(snout);
-    [-.13, .13].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.06, 24, 16), dark); n.scale.set(.35, 1.25, .75); n.position.set(1.525, -.06, z); pig.add(n); });
+    var snoutProf = [[.37, 0], [.365, .2], [.355, .26], [.33, .3], [.29, .322], [.2, .332], [0, .334]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
+    var snout = new THREE.Mesh(new THREE.LatheGeometry(snoutProf, 96), ceramic); snout.rotation.z = -Math.PI / 2; snout.position.set(1.02, -.1, 0); pig.add(snout);
+    var dent = new THREE.MeshPhysicalMaterial({color: 0xcfcfd6, roughness: .4, clearcoat: .6});
+    [-.1, .1].forEach(function(z){ var n = new THREE.Mesh(new THREE.SphereGeometry(.05, 24, 16), dent); n.scale.set(.22, 1.1, .7); n.position.set(1.352, -.08, z); pig.add(n); });   // narinas rasas
     // olhos sobre a superfície do corpo
-    [1, -1].forEach(function(s){ var e = new THREE.Mesh(new THREE.SphereGeometry(.075, 32, 24), dark); e.position.copy(onBody(s > 0 ? Math.PI * .83 : Math.PI * 1.17, Math.PI * .37, 1.005)); pig.add(e); });
+    [1, -1].forEach(function(s){ var e = new THREE.Mesh(new THREE.SphereGeometry(.062, 32, 24), dark); e.position.copy(onBody(s > 0 ? Math.PI * .8 : Math.PI * 1.2, Math.PI * .35, 1.0)); pig.add(e); });
     // orelhas em aba dobrada, com bordas arredondadas
-    var earS = new THREE.Shape(); earS.moveTo(-.2, 0); earS.quadraticCurveTo(-.06, .22, 0, .36); earS.quadraticCurveTo(.06, .22, .2, 0); earS.quadraticCurveTo(0, -.04, -.2, 0);
-    var earG = new THREE.ExtrudeGeometry(earS, {depth: .04, bevelEnabled: true, bevelThickness: .03, bevelSize: .03, bevelSegments: 8, curveSegments: 24});
-    earG.translate(0, 0, -.02);
-    [1, -1].forEach(function(s){ var ear = new THREE.Mesh(earG, ceramic); ear.position.copy(onBody(s > 0 ? Math.PI * .7 : Math.PI * 1.3, Math.PI * .2, .96)); ear.rotation.set(0, s > 0 ? -.55 : .55, -.55); pig.add(ear); });
+    var earS = new THREE.Shape(); earS.moveTo(-.2, 0); earS.lineTo(-.02, .34); earS.lineTo(.2, 0); earS.lineTo(-.2, 0);
+    var earG = new THREE.ExtrudeGeometry(earS, {depth: .025, bevelEnabled: true, bevelThickness: .012, bevelSize: .012, bevelSegments: 3, curveSegments: 4});
+    earG.translate(0, 0, -.012);
+    var earMat = new THREE.MeshPhysicalMaterial({color: 0xeeeef1, roughness: .3, clearcoat: .9, flatShading: true});   // dobra facetada como na referência
+    [1, -1].forEach(function(s){
+      var ear = new THREE.Mesh(earG, earMat);
+      ear.position.copy(onBody(s > 0 ? Math.PI * .7 : Math.PI * 1.3, Math.PI * .21, .94));
+      ear.rotation.set(s * .28, s * .35, -.38); pig.add(ear);   // aba triangular inclinada para frente
+    });
     // patinhas torneadas com base arredondada
-    var legProf = [[0, -.25], [.15, -.25], [.21, -.235], [.24, -.2], [.25, -.14], [.245, .05], [.22, .3]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
+    var legProf = [[0, -.2], [.14, -.2], [.2, -.188], [.228, -.155], [.235, -.1], [.225, .05], [.2, .25]].map(function(q){ return new THREE.Vector2(q[0], q[1]); });
     var legG = new THREE.LatheGeometry(legProf, 64);
-    [[.62, .5], [.62, -.5], [-.62, .5], [-.62, -.5]].forEach(function(p){ var leg = new THREE.Mesh(legG, ceramic); leg.position.set(p[0], -.84, p[1]); pig.add(leg); });
+    [[.55, .46], [.55, -.46], [-.55, .46], [-.55, -.46]].forEach(function(p){ var leg = new THREE.Mesh(legG, ceramic); leg.position.set(p[0], -.86, p[1]); pig.add(leg); });
     // rabinho enrolado
-    var tail = new THREE.Mesh(new THREE.TorusGeometry(.1, .036, 24, 64, Math.PI * 1.6), ceramic); tail.position.set(-1.23, .18, 0); tail.rotation.y = Math.PI / 2; pig.add(tail);
+    var tail = new THREE.Mesh(new THREE.TorusGeometry(.085, .05, 32, 64), ceramic); tail.position.set(-1.13, .12, 0); tail.rotation.y = Math.PI / 2; pig.add(tail);
     // sombra no chão
     var shC = document.createElement('canvas'); shC.width = shC.height = 256; (function(g){ var gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(0,0,0,.65)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); })(shC.getContext('2d'));
     var shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.2), new THREE.MeshBasicMaterial({map: texFrom(shC), transparent: true, depthWrite: false}));
-    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.1; scene.add(shadow);
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.06; scene.add(shadow);
 
     /* ---- moeda ---- */
     var coinR = .36, coinT = .07;
@@ -1269,6 +1273,8 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       scrollTrigger: {trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 1.5}});
   }
 
+  // os gatilhos foram criados fora da ordem da página (o cofrinho fixo vem antes dos gráficos): reordena e recalcula
+  if (hasGsap && typeof ScrollTrigger !== 'undefined'){ ScrollTrigger.sort(); ScrollTrigger.refresh(); }
   if (hasGsap) window.addEventListener('load', function(){ ScrollTrigger.refresh(); });
 })();
 </script>
