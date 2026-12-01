@@ -115,7 +115,7 @@ p{margin:0}
 /* ---------- palco do celular (hero com scroll) ---------- */
 .stage{position:relative;z-index:1;height:100vh;height:100svh;min-height:560px;overflow:hidden}
 .stage__grid{height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:32px;
-  padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:28px}
+  padding-top:calc(env(safe-area-inset-top,0px) + 84px);padding-bottom:96px}
 .captions{position:relative;min-height:340px}
 .cap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:34rem}
 .cap[data-i="0"]{position:relative}
@@ -127,9 +127,6 @@ p{margin:0}
 .cap h1 em,.cap h2 em,.sec-title em{font-style:normal;color:var(--ink-3)}
 .cap p{color:var(--ink-2);font-size:clamp(15px,1.35vw,18px);max-width:31rem}
 .cap .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
-.steps{display:flex;gap:6px;margin-top:4px}
-.steps i{width:22px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);transition:background .3s,width .3s}
-.steps i.on{background:var(--ink);width:36px}
 
 .phone-wrap{position:relative;display:grid;place-items:center;height:100%;perspective:1800px}
 #slabs{position:absolute;inset:0;transform-style:preserve-3d}
@@ -212,7 +209,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .note p{color:rgba(255,255,255,.92);font-size:.9em;line-height:1.3}
 
 @media (max-width:860px){
-  .stage__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:12px}
+  .stage__grid{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:8px;padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:78px}
   .captions{min-height:0}
   .cap{position:absolute;justify-content:flex-start;gap:10px;max-width:none}
   .cap[data-i="0"]{position:relative}
@@ -225,6 +222,31 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
   .phone-glow{width:110%}
 }
 @media (max-width:380px){.cap .actions .btn:nth-child(2){display:none}}
+
+/* barra de progresso da apresentação do celular */
+.sprog{position:absolute;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);
+  width:min(620px, calc(100% - 32px));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;
+  padding:12px 18px 10px;border-radius:22px}
+.sprog__track{position:relative;grid-column:1;grid-row:1;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.sprog__fill{position:absolute;inset:0;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);
+  background:linear-gradient(90deg, var(--c-transp), var(--c-up) 45%, #ffffff);box-shadow:0 0 12px rgba(94,230,160,.55)}
+.sprog__marks{grid-column:1;grid-row:1 / span 2;position:relative;list-style:none;margin:0;padding:0;height:100%;pointer-events:none}
+.sprog__marks li{position:absolute;top:0;transform:translateX(-50%)}
+.sprog__marks li:first-child{transform:none}
+.sprog__marks button{pointer-events:auto;display:grid;justify-items:center;gap:7px;background:none;border:0;padding:0;margin-top:-3px;color:var(--ink-3);cursor:pointer;font:500 11px/1 var(--f-body);letter-spacing:.02em;white-space:nowrap}
+.sprog__marks li:first-child button{justify-items:start}
+.sprog__marks button::before{content:"";width:12px;height:12px;border-radius:50%;background:#1a1a1d;border:2px solid rgba(255,255,255,.35);transition:background .3s, border-color .3s, transform .3s}
+.sprog__marks li:first-child button::before{margin-left:-3px}
+.sprog__marks button.on{color:var(--ink)}
+.sprog__marks button.on::before{background:#fff;border-color:#fff;transform:scale(1.15);box-shadow:0 0 10px rgba(255,255,255,.6)}
+.sprog__marks button.cur span{font-weight:700}
+.sprog__pct{grid-column:2;grid-row:1;font-size:12px;color:var(--ink-2);min-width:3.2em;text-align:right}
+.sprog__spacer{grid-column:1;grid-row:2;height:14px}
+@media (max-width:860px){
+  .sprog{padding:10px 14px 9px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+  .sprog__marks button span{opacity:0;transition:opacity .3s}
+  .sprog__marks button.cur span{opacity:1}
+}
 
 /* ---------- seções ---------- */
 main{position:relative;z-index:1}
@@ -710,6 +732,17 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       </div>
     </div>
   </div>
+  <nav class="sprog glass" id="sprog" aria-label="Progresso da apresentação" hidden>
+    <div class="sprog__track"><i class="sprog__fill" id="sprogFill"></i></div>
+    <ol class="sprog__marks">
+      <li><button type="button" data-at="0"><span>Início</span></button></li>
+      <li><button type="button" data-at=".06"><span>Visão geral</span></button></li>
+      <li><button type="button" data-at=".3"><span>Avisos</span></button></li>
+      <li><button type="button" data-at=".56"><span>Gráficos</span></button></li>
+      <li><button type="button" data-at=".8"><span>Metas</span></button></li>
+    </ol>
+    <span class="sprog__pct mono" id="sprogPct">0%</span>
+  </nav>
 </section>
 
 <main>
@@ -877,12 +910,6 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     }
   })();
 
-  // indicador de passos em cada legenda
-  caps.forEach(function(c, i){
-    var s = document.createElement('div'); s.className = 'steps'; s.setAttribute('aria-hidden','true');
-    for (var k = 0; k < caps.length; k++){ var d = document.createElement('i'); if (k === i) d.className = 'on'; s.appendChild(d); }
-    c.appendChild(s);
-  });
 
   function staticPhone(){
     phone.style.transform = 'rotateY(-14deg) rotateX(4deg)';
@@ -940,6 +967,30 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
         }
       }
     });
+    // barra de progresso: segue a animação (já suavizada), não o scroll bruto
+    var sprog = document.getElementById('sprog'), sFill = document.getElementById('sprogFill'), sPct = document.getElementById('sprogPct');
+    var sBtns = Array.prototype.slice.call(sprog.querySelectorAll('button')), sAt = sBtns.map(function(b){ return parseFloat(b.dataset.at); });
+    sprog.hidden = false;
+    // marcos espaçados por igual; o preenchimento é mapeado por trechos para encostar em cada marco quando a etapa muda
+    var knots = sAt.concat([1]), pos = sAt.map(function(_, i){ return i / sAt.length; }).concat([1]);
+    function vis(pr){ for (var j = 0; j < knots.length - 1; j++){ if (pr <= knots[j + 1]) return pos[j] + (pos[j + 1] - pos[j]) * (pr - knots[j]) / (knots[j + 1] - knots[j]); } return 1; }
+    sprog.querySelectorAll('li').forEach(function(li, i){ li.style.left = (pos[i] * 100) + '%'; });
+    sprog.insertAdjacentHTML('beforeend', '<span class="sprog__spacer"></span>');
+    var setFill = gsap.quickSetter(sFill, 'scaleX');
+    tl.eventCallback('onUpdate', function(){
+      var pr = tl.progress(), cur = 0;
+      setFill(vis(pr)); sPct.textContent = Math.round(pr * 100) + '%';
+      sAt.forEach(function(a, i){ if (pr >= a - .001) cur = i; });
+      sBtns.forEach(function(b, i){ b.classList.toggle('on', pr >= sAt[i] - .001); b.classList.toggle('cur', i === cur); });
+    });
+    tl.eventCallback('onUpdate')();
+    sBtns.forEach(function(b, i){
+      b.addEventListener('click', function(){
+        var st = tl.scrollTrigger, y = st.start + (st.end - st.start) * (sAt[i] + (i ? .02 : 0));
+        if (typeof lenis !== 'undefined' && lenis) lenis.scrollTo(y, {duration: 1.6}); else window.scrollTo({top: y, behavior: 'smooth'});
+      });
+    });
+
     tl.to(phone, {rotateY: 0, rotateX: 0, rotateZ: 0, scale: 1.03, duration: 3, ease: 'power2.inOut'}, 0)
       .to(notes, {opacity: 1, y: 0, scale: 1, duration: 1.1, stagger: .7, ease: 'back.out(1.3)'}, 2.6)
       .to(phone, {rotateY: -9, rotateX: 2, duration: 2.6, ease: 'sine.inOut'}, 3)
