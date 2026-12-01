@@ -247,7 +247,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .save__stage{display:flex;align-items:flex-end;justify-content:center}
 .pigbox{position:relative;flex:none}
 .pigbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.pigbox .pig3d{pointer-events:none}
+
 .save__chip{position:absolute;left:50%;top:30%;margin:0;translate:-50% -100%;padding:10px 18px;border-radius:999px;font-weight:800;font-size:20px;color:var(--c-up);opacity:0;pointer-events:none;
   border-color:rgba(94,230,160,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 0 24px rgba(94,230,160,.35), 0 10px 30px rgba(0,0,0,.35);text-shadow:0 0 12px rgba(94,230,160,.6);white-space:nowrap}
 .save__stat{transition:box-shadow .5s, border-color .5s}
@@ -370,7 +370,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 <!-- Tela de carregamento -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="Carregando Plazza">
   <div class="loader__inner">
-    <img class="loader__peng" src="assets/pinguim.png" alt="" width="1100" height="854">
+    <img class="loader__peng" src="assets/pinguim.webp" alt="" width="1100" height="854">
     <div class="loader__word" aria-hidden="true">PLAZZA</div>
     <div class="loader__bar glass" aria-hidden="true"><i class="loader__fill" id="loaderFill"></i></div>
     <div class="loader__pct" id="loaderPct">0%</div>
@@ -382,7 +382,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fl = document.createElement('link'); fl.rel = 'stylesheet';
-  fl.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap';
+  fl.href = 'https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap';
   document.head.appendChild(fl);
 
   var loader = document.getElementById('loader'), pct = document.getElementById('loaderPct'), fill = document.getElementById('loaderFill');
@@ -412,7 +412,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 </script>
 
 <div class="ambient" aria-hidden="true">
-  <img class="ambient__logo" id="bgLogo" src="assets/logo.png" alt="" width="1532" height="550">
+  <img class="ambient__logo" id="bgLogo" src="assets/logo.webp" alt="" width="1532" height="550">
   <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
     <defs>
       <linearGradient id="wv" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -429,7 +429,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 <nav class="nav" aria-label="Principal">
   <div class="nav__bar glass">
     <a class="nav__brand" href="#topo" aria-label="Plazza Fintech, início">
-      <img src="assets/pinguim.png" alt="" width="1100" height="854"><span>PLAZZA</span>
+      <img src="assets/pinguim.webp" alt="" width="1100" height="854"><span>PLAZZA</span>
     </a>
     <div class="nav__links">
       <a href="#sobre">Quem somos</a>
@@ -497,14 +497,14 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
               </div>
 
               <div class="notes" id="notes">
-                <div class="note"><div class="note-ic"><img src="assets/pinguim.png" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>agora</span></div><b>Conta de luz vence amanhã</b><p>R$ 186,40 · deixe separado no saldo de hoje.</p></div></div>
-                <div class="note"><div class="note-ic"><img src="assets/pinguim.png" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>2 min</span></div><b>Entrada registrada</b><p>Salário de R$ 5.200,00 já está no seu saldo.</p></div></div>
-                <div class="note"><div class="note-ic"><img src="assets/pinguim.png" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>1 h</span></div><b>Lazer chegou a 90% do limite</b><p>Restam R$ 48,00 para esta categoria no mês.</p></div></div>
+                <div class="note"><div class="note-ic"><img src="assets/pinguim.webp" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>agora</span></div><b>Conta de luz vence amanhã</b><p>R$ 186,40 · deixe separado no saldo de hoje.</p></div></div>
+                <div class="note"><div class="note-ic"><img src="assets/pinguim.webp" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>2 min</span></div><b>Entrada registrada</b><p>Salário de R$ 5.200,00 já está no seu saldo.</p></div></div>
+                <div class="note"><div class="note-ic"><img src="assets/pinguim.webp" alt=""></div><div><div class="meta"><span>PLAZZA</span><span>1 h</span></div><b>Lazer chegou a 90% do limite</b><p>Restam R$ 48,00 para esta categoria no mês.</p></div></div>
               </div>
 
               <div class="scroller" id="scroller">
                 <div class="app-head">
-                  <div class="app-av"><img src="assets/pinguim.png" alt=""></div>
+                  <div class="app-av"><img src="assets/pinguim.webp" alt=""></div>
                   <div><small>Bom dia</small><b>Seu resumo de novembro</b></div>
                   <div class="app-bell"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></div>
                 </div>
@@ -599,7 +599,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
         </div>
       </div>
       <div class="save__stage">
-        <canvas id="pigCanvas" aria-label="Cofrinho em 3D com o pinguim da Plazza recebendo uma moeda" role="img"></canvas>
+        <canvas id="pigCanvas" aria-label="Cofrinho recebendo uma moeda" role="img"></canvas>
         <div class="save__chip glass" id="saveChip" aria-hidden="true">+ R$ 5</div>
       </div>
     </div>
@@ -677,7 +677,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   <section class="sec" id="comecar" style="padding-top:0">
     <div class="wrap">
       <div class="cta glass reveal">
-        <img class="peng" src="assets/pinguim.png" alt="">
+        <img class="peng" src="assets/pinguim.webp" alt="" loading="lazy" decoding="async">
         <div>
           <h2>Pronto para colocar <br>a casa em ordem?</h2>
           <p>Crie sua conta e monte o seu primeiro orçamento em poucos minutos.</p>
@@ -693,7 +693,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 
 <footer>
   <div class="wrap foot">
-    <img src="assets/logo.png" alt="Plazza Fintech" width="1532" height="550">
+    <img src="assets/logo.webp" alt="Plazza Fintech" width="1532" height="550" loading="lazy" decoding="async">
     <span>© 2026 Plazza Fintech. Organização financeira para o dia a dia.</span>
   </div>
 </footer>
@@ -703,7 +703,6 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1043,124 +1042,112 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
   })();
   window.addEventListener('scroll', hideTip, {passive: true});
 
-  /* ---------- poupar: cofrinho do vídeo (sequência de quadros) + moeda e coroa em 3D por cima ---------- */
+  /* ---------- poupar: cofrinho do vídeo (quadros com transição suave) + moeda desenhada em 2D ---------- */
   (function(){
     var stage = document.getElementById('pigCanvas').parentElement;
     var chip = document.getElementById('saveChip'), valEl = document.getElementById('saveVal'), bar = document.getElementById('saveBar'), card = document.querySelector('.save__stat');
-    var W = 760, H = 684, TOP = 380, N = 37;                       // tamanho dos quadros e espaço acima para a moeda cair
-    var ANCH = [[238.1, 98.0], [240.4, 95.7], [243.6, 93.5], [247.6, 91.3], [252.5, 89.2], [258.3, 87.2], [264.1, 85.2], [269.9, 83.4], [275.8, 81.6], [281.6, 79.9], [287.4, 78.3], [293.2, 76.8], [299.1, 75.4], [304.9, 74.1], [310.7, 72.9], [316.5, 71.9], [322.8, 71.0], [330.3, 70.4], [338.7, 70.0], [348.1, 70.4], [358.3, 71.0], [369.6, 71.9], [382.3, 72.9], [395.0, 74.1], [406.9, 75.4], [418.3, 76.8], [429.2, 78.3], [439.6, 79.9], [449.5, 81.6], [458.3, 83.4], [467.1, 85.2], [475.9, 87.2], [484.7, 89.2], [493.5, 91.3], [501.1, 93.5], [507.4, 95.7], [512.4, 98.0]];                                            // ponto do alto da cabeça (entre as orelhas) em cada quadro
-    var SLOT_X = 345, SLOT_Y = 70;                                 // fenda no quadro final (de lado)
-    // caixa com a proporção do desenho, dentro do palco
+    var W = 760, H = 684, TOP = 380, N = 37;
+    var SLOT_X = 345, SLOT_Y = 70, COIN_R = 66, COIN_T = 13;   // moeda proporcional à fenda do cofrinho
     var box = document.createElement('div'); box.className = 'pigbox'; stage.appendChild(box);
-    var old = document.getElementById('pigCanvas'); old.remove();
-    var c2 = document.createElement('canvas'); c2.className = 'pig2d'; c2.setAttribute('role', 'img'); c2.setAttribute('aria-label', 'Cofrinho com coroa recebendo uma moeda'); box.appendChild(c2);
-    var c3 = document.createElement('canvas'); c3.className = 'pig3d'; c3.setAttribute('aria-hidden', 'true'); box.appendChild(c3);
-    box.appendChild(chip);
-    var g2 = c2.getContext('2d');
-    var imgs = [], ready = [];
-    for (var i = 0; i < N; i++){ (function(k){ var im = new Image(); im.decoding = 'async'; im.onload = function(){ ready[k] = true; if (k === curF) draw2d(); }; im.src = 'assets/pig/p_' + (k < 10 ? '0' + k : k) + '.webp'; imgs[k] = im; })(i); }
+    var cv = document.getElementById('pigCanvas'); box.appendChild(cv); box.appendChild(chip);
+    var g = cv.getContext('2d');
 
-    var dpr = Math.min(2, window.devicePixelRatio || 1), k = 1, curF = 0, hopY = 0, squash = 0;
+    // quadros: carregam só quando a seção se aproxima e já ficam decodificados (sem travar no scroll)
+    var frames = new Array(N), started = false;
+    function loadFrames(){
+      if (started) return; started = true;
+      for (var i = 0; i < N; i++){ (function(k){
+        var im = new Image(); im.decoding = 'async'; im.src = 'assets/pig/p_' + (k < 10 ? '0' + k : k) + '.webp';
+        (im.decode ? im.decode() : Promise.resolve()).then(function(){ return window.createImageBitmap ? createImageBitmap(im) : im; }, function(){ return im; })
+          .then(function(bmp){ frames[k] = bmp; dirty = true; schedule(); }, function(){ frames[k] = im; });
+      })(i); }
+    }
+    if ('IntersectionObserver' in window){
+      var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ loadFrames(); io.disconnect(); } }, {rootMargin: '200% 0px'});
+      io.observe(stage);
+    } else loadFrames();
+
+    // moeda: faces pré-desenhadas (frente com o 5, verso com o pinguim em relevo)
+    var peng = new Image(); peng.src = 'assets/pinguim.webp';
+    function face(kind){
+      var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'), R = 128;
+      var base = x.createRadialGradient(R * .7, R * .65, R * .1, R, R, R); base.addColorStop(0, '#fbfbfc'); base.addColorStop(.6, '#d9dbe0'); base.addColorStop(1, '#a9acb3');
+      x.beginPath(); x.arc(R, R, R, 0, 6.283); x.fillStyle = base; x.fill();
+      x.lineWidth = R * .08; x.strokeStyle = '#c4c6cc'; x.beginPath(); x.arc(R, R, R * .93, 0, 6.283); x.stroke();
+      x.lineWidth = R * .015; x.strokeStyle = '#8e9198'; x.beginPath(); x.arc(R, R, R * .86, 0, 6.283); x.stroke();
+      x.fillStyle = '#9a9da4'; for (var i = 0; i < 60; i++){ var a = i / 60 * 6.283; x.beginPath(); x.arc(R + Math.cos(a) * R * .8, R + Math.sin(a) * R * .8, R * .014, 0, 6.283); x.fill(); }
+      if (kind === 'front'){ x.fillStyle = '#6f727a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+        x.font = '800 ' + (R * .9) + 'px Manrope, Arial, sans-serif'; x.fillText('5', R, R * .94);
+        x.font = '700 ' + (R * .13) + 'px Manrope, Arial, sans-serif'; x.fillText('P L A Z Z A', R, R * 1.5);
+      } else if (peng.complete && peng.naturalWidth){
+        var pw = 144, ph = pw * peng.naturalHeight / peng.naturalWidth, px = R - pw / 2, py = R - ph / 2 + 3, t = document.createElement('canvas'); t.width = t.height = 256; var tg = t.getContext('2d');
+        [['rgba(70,72,78,.55)', 2, 2], ['rgba(255,255,255,.8)', -1, -1], ['#7d8088', 0, 0]].forEach(function(l){ tg.clearRect(0, 0, 256, 256); tg.globalCompositeOperation = 'source-over'; tg.drawImage(peng, px + l[1], py + l[2], pw, ph); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = l[0]; tg.fillRect(0, 0, 256, 256); x.drawImage(t, 0, 0); });
+      }
+      return c;
+    }
+    var faceF = face('front'), faceB = face('back');
+    peng.addEventListener('load', function(){ faceB = face('back'); dirty = true; schedule(); });
+    function drawCoin(cx, cy, rot, tilt){
+      var c = Math.cos(rot), s = Math.sin(rot), w = Math.max(.02, Math.abs(c)), th = COIN_T * Math.abs(s), dir = s >= 0 ? 1 : -1;
+      g.save(); g.translate(cx, cy); g.rotate(tilt);
+      // borda serrilhada (aparece quando a moeda vira de lado)
+      if (th > .5){
+        var gx = g.createLinearGradient(0, -COIN_R, 0, COIN_R); gx.addColorStop(0, '#d8dade'); gx.addColorStop(.5, '#9a9da4'); gx.addColorStop(1, '#c9cbd1');
+        g.fillStyle = gx;
+        g.beginPath(); g.ellipse(-dir * th / 2, 0, COIN_R * w, COIN_R, 0, Math.PI / 2, Math.PI * 1.5, dir > 0); g.lineTo(dir * th / 2, -COIN_R);
+        g.ellipse(dir * th / 2, 0, COIN_R * w, COIN_R, 0, -Math.PI / 2, Math.PI / 2, dir < 0); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(80,82,90,.35)'; g.lineWidth = 1;
+        for (var k = -6; k <= 6; k++){ var yy = k / 6.5 * COIN_R; g.beginPath(); g.moveTo(-th / 2, yy); g.lineTo(th / 2, yy); g.stroke(); }
+      }
+      g.translate(dir * th / 2, 0); g.scale(w, 1);
+      g.drawImage(c >= 0 ? faceB : faceF, -COIN_R, -COIN_R, COIN_R * 2, COIN_R * 2);
+      // brilho que corre pela face conforme gira
+      var sh = g.createLinearGradient(-COIN_R, -COIN_R, COIN_R, COIN_R); var p = (s + 1) / 2;
+      sh.addColorStop(Math.max(0, p - .2), 'rgba(255,255,255,0)'); sh.addColorStop(p, 'rgba(255,255,255,.35)'); sh.addColorStop(Math.min(1, p + .2), 'rgba(255,255,255,0)');
+      g.globalCompositeOperation = 'source-atop'; g.fillStyle = sh; g.beginPath(); g.arc(0, 0, COIN_R, 0, 6.283); g.fill();
+      g.restore();
+    }
+
+    var dpr = Math.min(2, window.devicePixelRatio || 1), k = 1;
     function layout(){
       var sw = stage.clientWidth, sh = stage.clientHeight; if (!sw || !sh) return;
       k = Math.min(sw / W, sh / (H + TOP));
-      var bw = W * k, bh = (H + TOP) * k;
-      box.style.width = bw + 'px'; box.style.height = bh + 'px';
-      c2.width = Math.round(bw * dpr); c2.height = Math.round(bh * dpr);
-      if (renderer){ renderer.setSize(bw, bh, false); }
-      draw2d(); render3d();
+      box.style.width = (W * k) + 'px'; box.style.height = ((H + TOP) * k) + 'px';
+      cv.width = Math.round(W * k * dpr); cv.height = Math.round((H + TOP) * k * dpr);
+      dirty = true; draw();
     }
-    function nearest(f){ for (var d = 0; d < N; d++){ if (ready[f - d]) return f - d; if (ready[f + d]) return f + d; } return -1; }
-    function draw2d(){
-      var f = nearest(curF); g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, c2.width, c2.height); if (f < 0) return;
-      var s = k * dpr, sy = 1 - squash, sx = 1 + squash * .7;
-      g2.setTransform(s * sx, 0, 0, s * sy, (W * k * (1 - sx) / 2) * dpr, ((TOP + H) * k * (1 - sy) + hopY * k) * dpr);
-      g2.imageSmoothingQuality = 'high';
-      g2.drawImage(imgs[f], 0, TOP);
-    }
-
-    /* ---- camada 3D: moeda e coroa, na mesma escala de pixels dos quadros ---- */
-    var renderer = null, scene, cam, coin, crownPivot, crownSpin;
-    try { renderer = (typeof THREE !== 'undefined') ? new THREE.WebGLRenderer({canvas: c3, antialias: true, alpha: true}) : null; } catch (e){ renderer = null; }
-    if (renderer){
-      renderer.setPixelRatio(Math.min(2.5, window.devicePixelRatio || 1));
-      renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.localClippingEnabled = true;
-      scene = new THREE.Scene();
-      cam = new THREE.OrthographicCamera(0, W, TOP, -H, -2000, 2000); cam.position.z = 1000;   // y do mundo = -y da imagem
-      var env = new THREE.Scene(); env.background = new THREE.Color(0x0b0b0d);
-      function pane(w, h, x, y, z, rx, ry, c){ var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({color: c, side: THREE.DoubleSide})); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m); }
-      pane(8, 5, 0, 6, 1, -Math.PI / 2, 0, 0xffffff); pane(1.6, 6, 5, 2, 3, 0, -Math.PI / 2.6, 0xf2f4ff); pane(1.2, 5, -5.5, 1.5, 1, 0, Math.PI / 2.2, 0xdfe6f0); pane(10, 3, 0, 1.5, 8, 0, Math.PI, 0x8a8c92); pane(20, 20, 0, -3, 0, -Math.PI / 2, 0, 0x16161a);
-      scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, .015).texture;
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1a1f, .35));
-      var key = new THREE.DirectionalLight(0xffffff, 1.3); key.position.set(-.4, 1, .7); scene.add(key);
-      var aniso = renderer.capabilities.getMaxAnisotropy();
-      function tex(cv){ var t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = aniso; return t; }
-      var peng = new Image(); peng.src = 'assets/pinguim.png';
-
-      // moeda (verso com o pinguim em relevo, frente com o 5)
-      function face(g, w, h, kind){
-        var cx = w / 2, cy = h / 2, R = w / 2, base = g.createRadialGradient(cx - R * .3, cy - R * .35, R * .1, cx, cy, R);
-        base.addColorStop(0, '#fbfbfc'); base.addColorStop(.6, '#d9dbe0'); base.addColorStop(1, '#a9acb3'); g.fillStyle = base; g.fillRect(0, 0, w, h);
-        g.lineWidth = R * .08; g.strokeStyle = '#c4c6cc'; g.beginPath(); g.arc(cx, cy, R * .93, 0, 6.283); g.stroke();
-        g.lineWidth = R * .015; g.strokeStyle = '#8e9198'; g.beginPath(); g.arc(cx, cy, R * .86, 0, 6.283); g.stroke();
-        g.fillStyle = '#9a9da4'; for (var i = 0; i < 72; i++){ var a = i / 72 * 6.283; g.beginPath(); g.arc(cx + Math.cos(a) * R * .8, cy + Math.sin(a) * R * .8, R * .012, 0, 6.283); g.fill(); }
-        if (kind === 'front'){ g.fillStyle = '#6f727a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.font = '800 ' + (R * .9) + 'px Manrope, Arial, sans-serif'; g.fillText('5', cx, cy - R * .06);
-          g.font = '700 ' + (R * .13) + 'px Manrope, Arial, sans-serif'; g.fillText('P L A Z Z A', cx, cy + R * .5);
-          g.font = '600 ' + (R * .09) + 'px Manrope, Arial, sans-serif'; g.fillText('2026', cx, cy - R * .6); }
-      }
-      var fC = document.createElement('canvas'); fC.width = fC.height = 512; face(fC.getContext('2d'), 512, 512, 'front'); var fT = tex(fC);
-      var bC = document.createElement('canvas'); bC.width = bC.height = 512; var bT = tex(bC);
-      function drawBack(){ var g = bC.getContext('2d'); face(g, 512, 512, 'back');
-        if (peng.complete && peng.naturalWidth){ var pw = 287, ph = pw * peng.naturalHeight / peng.naturalWidth, px = (512 - pw) / 2, py = (512 - ph) / 2 + 6;
-          var t = document.createElement('canvas'); t.width = t.height = 512; var tg = t.getContext('2d');
-          [['rgba(70,72,78,.55)', 3, 4], ['rgba(255,255,255,.8)', -2, -2], ['#7d8088', 0, 0]].forEach(function(l){ tg.clearRect(0, 0, 512, 512); tg.globalCompositeOperation = 'source-over'; tg.drawImage(peng, px + l[1], py + l[2], pw, ph); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = l[0]; tg.fillRect(0, 0, 512, 512); g.drawImage(t, 0, 0); }); }
-        bT.needsUpdate = true; render3d(); }
-      drawBack(); peng.addEventListener('load', drawBack);
-      var eC = document.createElement('canvas'); eC.width = 1024; eC.height = 32; (function(g){ for (var x = 0; x < 1024; x += 4){ g.fillStyle = (x / 4) % 2 ? '#c9cbd1' : '#8f9299'; g.fillRect(x, 0, 4, 32); } })(eC.getContext('2d'));
-      var eT = tex(eC); eT.wrapS = THREE.RepeatWrapping;
-      var clip = new THREE.Plane(new THREE.Vector3(0, 1, 0), SLOT_Y);   // some ao passar da fenda
-      function metal(map, bump){ return new THREE.MeshStandardMaterial({map: map, bumpMap: bump || null, bumpScale: 2, metalness: .85, roughness: .3, clippingPlanes: [clip]}); }
-      var COIN_R = 44, COIN_T = 9;
-      var cm = new THREE.Mesh(new THREE.CylinderGeometry(COIN_R, COIN_R, COIN_T, 96), [metal(eT), metal(bT, bT), metal(fT, fT)]);
-      cm.rotation.x = Math.PI / 2; coin = new THREE.Group(); coin.add(cm); scene.add(coin);
-
-      // mini coroa: casca lisa com pontas retas, borda arredondada, ouro polido e pedras coloridas
-      (function(){
-        var gold = new THREE.MeshPhysicalMaterial({color: 0xdca12a, metalness: 1, roughness: .17, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.9, emissive: 0x2a1700, emissiveIntensity: .25, side: THREE.DoubleSide});
-        function gem(c){ return new THREE.MeshPhysicalMaterial({color: c, emissive: c, emissiveIntensity: .12, roughness: .12, metalness: 0, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: .6}); }
-        var R0 = 52, HB = 28, NP = 5, SP = 36;
-        function topY(th){ var t = ((th / (Math.PI * 2) * NP) % 1 + 1) % 1; return HB + SP * Math.max(0, 1 - Math.abs(t - .5) * 2); }
-        var shell = new THREE.PlaneGeometry(1, 1, 400, 6), sp = shell.attributes.position;
-        for (var v = 0; v < sp.count; v++){ var u = sp.getX(v) + .5, w = sp.getY(v) + .5, th = u * Math.PI * 2, y = w * topY(th), r = R0 + 1.2 * (1 - w); sp.setXYZ(v, Math.sin(th) * r, y, Math.cos(th) * r); }
-        shell.computeVertexNormals();
-        crownSpin = new THREE.Group(); var inner = new THREE.Group(); crownSpin.add(inner);
-        inner.add(new THREE.Mesh(shell, gold));
-        var edge = []; for (var e = 0; e < 400; e++){ var t2 = e / 400 * Math.PI * 2; edge.push(new THREE.Vector3(Math.sin(t2) * R0, topY(t2), Math.cos(t2) * R0)); }
-        inner.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge, true, 'catmullrom', 0), 800, 2.5, 12, true), gold));
-        var rb = new THREE.Mesh(new THREE.TorusGeometry(R0 + 1.6, 4, 16, 128), gold); rb.rotation.x = Math.PI / 2; rb.position.y = 1.6; inner.add(rb);
-        var rt = new THREE.Mesh(new THREE.TorusGeometry(R0 + 1.4, 2.4, 12, 128), gold); rt.rotation.x = Math.PI / 2; rt.position.y = HB - 2.7; inner.add(rt);
-        var cols = [0xe8164f, 0x1f6dff, 0x0fbf7a, 0x8b3dff, 0xff8a00];
-        for (var j = 0; j < NP; j++){
-          var a = (j + .5) / NP * Math.PI * 2;
-          var ball = new THREE.Mesh(new THREE.SphereGeometry(7, 32, 24), gem(cols[j])); ball.position.set(Math.sin(a) * R0, HB + SP + 4.3, Math.cos(a) * R0); inner.add(ball);
-          var cab = new THREE.Mesh(new THREE.SphereGeometry(8, 32, 24), gem(cols[(j + 2) % NP])); cab.scale.set(1, 1.25, .45);
-          cab.position.set(Math.sin(a) * (R0 + 6), HB * .5, Math.cos(a) * (R0 + 6)); cab.lookAt(Math.sin(a) * 900, HB * .5, Math.cos(a) * 900); inner.add(cab);
-          var d = new THREE.Mesh(new THREE.OctahedronGeometry(4.8, 0), gem(0xffffff)); var da = a + Math.PI / NP;
-          d.position.set(Math.sin(da) * (R0 + 5), HB * .5, Math.cos(da) * (R0 + 5)); d.lookAt(Math.sin(da) * 900, HB * .5, Math.cos(da) * 900); d.scale.set(1, 1.3, .5); inner.add(d);
-        }
-        crownPivot = new THREE.Group(); crownPivot.add(crownSpin); crownPivot.rotation.x = .32; crownPivot.rotation.z = .08; scene.add(crownPivot);
-      })();
-    }
-    function render3d(){ if (renderer && cam) renderer.render(scene, cam); }
     window.addEventListener('resize', layout);
+
+    // estado atual (só redesenha quando algo muda)
+    var S = {fv: 0, hop: 0, cy: -TOP - 80, rot: 0, tilt: 0, show: true}, dirty = true, raf = 0;
+    function schedule(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; draw(); }); }
+    function draw(){
+      if (!dirty) return; dirty = false;
+      var s = k * dpr; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      var squash = S.hop * .035, sx = 1 + squash * .7, sy = 1 - squash, hopY = -S.hop * 22;
+      // cofrinho: mistura os dois quadros vizinhos para o giro ficar contínuo
+      var f0 = Math.floor(S.fv), t = sstep((S.fv - f0 - .3) / .4), f1 = Math.min(N - 1, f0 + 1);   // mistura curta: sem 'olho duplo'
+      g.setTransform(s * sx, 0, 0, s * sy, W * k * (1 - sx) / 2 * dpr, ((TOP + H) * k * (1 - sy) + hopY * k) * dpr);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      var a0 = frames[f0] || frames[f1], a1 = frames[f1];
+      if (a0){ g.globalAlpha = 1; g.drawImage(a0, 0, TOP); }
+      if (a1 && t > .02 && a1 !== a0){ g.globalAlpha = t; g.drawImage(a1, 0, TOP); }
+      g.globalAlpha = 1;
+      // moeda: só aparece acima da fenda
+      if (S.show){
+        g.setTransform(s, 0, 0, s, 0, 0);
+        g.save(); g.beginPath(); g.rect(0, 0, W, TOP + SLOT_Y + hopY); g.clip();
+        drawCoin(SLOT_X, TOP + S.cy, S.rot, S.tilt);
+        g.restore();
+      }
+      chip.style.left = (SLOT_X * k) + 'px'; chip.style.top = ((TOP + SLOT_Y + hopY) * k) + 'px';
+    }
 
     function clamp(v){ return Math.max(0, Math.min(1, v)); }
     function sstep(t){ t = clamp(t); return t * t * (3 - 2 * t); }
     function eio(t){ t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
     function eout(t){ t = clamp(t); return 1 - Math.pow(1 - t, 4); }
 
-    // valor guardado: conta de 345 até 350 quando a moeda entra (e volta se a pessoa rolar para cima)
     var saved = 345, shown = {v: saved}, inside = false, chipTl = null;
     function setVal(){ valEl.textContent = 'R$ ' + Math.round(shown.v); bar.style.width = (shown.v / 500 * 100) + '%'; }
     function deposit(on){
@@ -1177,34 +1164,23 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       } else if (chipTl){ chipTl.kill(); gsap.set(chip, {opacity: 0}); }
     }
 
-    var hoverY = SLOT_Y - COIN_R_() - 22, sinkY = SLOT_Y + COIN_R_() + 10;
-    function COIN_R_(){ return 44; }
+    var hoverY = SLOT_Y - COIN_R - 18, sinkY = SLOT_Y + COIN_R + 6, startY = -TOP + COIN_R * .2 - 120;
     function apply(p){
       var a = clamp(p / .62), b = (p - .54) / .3, c = (p - .82) / .16;
-      curF = Math.round(eio(a) * (N - 1));                                   // giro do cofrinho = quadros do vídeo
-      var hop = Math.sin(clamp(c) * Math.PI) * (1 - clamp(c) * .3);
-      hopY = -hop * 22; squash = hop * .035;
-      draw2d();
-      chip.style.left = (SLOT_X * k) + 'px'; chip.style.top = ((TOP + SLOT_Y + hopY) * k) + 'px';
-      if (renderer){
-        // moeda: cai girando, desacelera sobre a fenda e desliza para dentro
-        var y = (-TOP - 80) + (hoverY - (-TOP - 80)) * eout(a) + (sinkY - hoverY) * eio(b);
-        coin.position.set(SLOT_X, -(y + Math.sin(sstep(a) * Math.PI) * 6), 40);
-        coin.rotation.y = (1 - eout(a)) * Math.PI * 6;
-        coin.rotation.z = Math.sin(eout(a) * Math.PI) * .2 * (1 - sstep(b));
-        // coroa acompanha a cabeça em cada quadro e gira junto com o cofrinho
-        var an = ANCH[curF];
-        crownPivot.position.set(an[0], -(an[1] + hopY) + 18, 60);
-        crownSpin.rotation.y = curF / (N - 1) * Math.PI;
-        render3d();
-      }
+      S.fv = eio(a) * (N - 1);
+      S.hop = Math.sin(clamp(c) * Math.PI) * (1 - clamp(c) * .3);
+      S.cy = startY + (hoverY - startY) * eout(a) + (sinkY - hoverY) * eio(b) + Math.sin(sstep(a) * Math.PI) * -6;
+      S.rot = (1 - eout(a)) * Math.PI * 6;
+      S.tilt = Math.sin(eout(a) * Math.PI) * .18 * (1 - sstep(b));
+      S.show = b < 1.02;
+      dirty = true; schedule();
       deposit(b >= .96);
     }
     layout(); setVal();
-    if (!animate){ apply(1); return; }
+    if (!animate){ loadFrames(); apply(1); return; }
     apply(0);
     var st = {p: 0};
-    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=240%', pin: true, scrub: 1.5, anticipatePin: 1, onRefresh: layout}})
+    gsap.timeline({scrollTrigger: {trigger: '.save', start: 'top top', end: '+=240%', pin: true, scrub: 1.2, anticipatePin: 1, onRefresh: layout}})
       .to(st, {p: 1, ease: 'none', duration: 1, onUpdate: function(){ apply(st.p); }});
   })();
 
