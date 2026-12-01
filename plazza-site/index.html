@@ -245,7 +245,10 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .save__stat .track i{display:block;height:100%;border-radius:inherit;background-color:var(--c);background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0) 70%);box-shadow:0 0 12px -2px var(--c);transition:width .25s}
 .save__stage{position:relative;height:100%;min-height:0}
 .save__stage{display:flex;align-items:flex-end;justify-content:center}
-.pigbox{position:relative;flex:none;contain:layout paint;transform:translateZ(0)}
+.pigbox{position:relative;flex:none}
+.pigframes{position:absolute;left:0;right:0;transform-origin:50% 100%}
+.pigframes img{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;user-select:none;-webkit-user-drag:none}
+.pigframes img.on{visibility:visible}
 .pigbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 
 .save__chip{position:absolute;left:50%;top:30%;margin:0;translate:-50% -100%;padding:10px 18px;border-radius:999px;font-weight:800;font-size:20px;color:var(--c-up);opacity:0;pointer-events:none;
@@ -309,8 +312,9 @@ main{position:relative;z-index:1}
 @media (max-width:900px){.chart--line,.chart--donut{grid-column:span 12}}
 @media (max-width:460px){.donut-wrap{grid-template-columns:1fr;justify-items:center}.donut-wrap svg{max-width:200px}.legend{width:100%}}
 
-.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:26px;overflow:hidden}
-.feat{background:var(--bg);padding:28px 26px;display:grid;gap:10px;align-content:start}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sec-title .green{color:var(--c-up);text-shadow:0 0 24px rgba(94,230,160,.35)}
+.feat{padding:28px 26px;display:grid;gap:10px;align-content:start;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .feat svg{width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .feat h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
 .feat p{color:var(--ink-2);font-size:15px}
@@ -660,7 +664,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     <div class="wrap">
       <div class="sec-head">
         <div class="eyebrow">Recursos</div>
-        <h2 class="sec-title">Tudo o que você precisa <em>para fechar o mês no azul.</em></h2>
+        <h2 class="sec-title">Tudo o que você precisa <em>para fechar o mês no <span class="green">verde</span>.</em></h2>
       </div>
       <div class="feats reveal">
         <div class="feat"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v4M16 2v4"/></svg><h3>Calendário de contas</h3><p>Todas as contas fixas com data de vencimento e aviso um dia antes.</p></div>
@@ -1066,20 +1070,23 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     var g = cv.getContext('2d');
 
     // quadros: carregam só quando a seção se aproxima e já ficam decodificados (sem travar no scroll)
-    var src = new Array(N), frames = new Array(N), fw = 0, fh = 0, started = false;
-    // cada quadro é redimensionado UMA vez para o tamanho exato na tela; no scroll só copiamos pixels (sem reescalar)
-    function prescale(kk){
-      var im = src[kk]; if (!im || !fw) return;
-      var c = document.createElement('canvas'); c.width = fw; c.height = fh;
-      var x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, fw, fh);
-      frames[kk] = c;
-    }
+    // quadros como <img> empilhadas (o navegador cuida da memória; sem canvas grandes que piscam no iPhone)
+    var stack = document.createElement('div'); stack.className = 'pigframes'; box.insertBefore(stack, cv);
+    var imgs = [], ok = [], started = false, shownF = -1;
     function loadFrames(){
       if (started) return; started = true;
       for (var i = 0; i < N; i++){ (function(kk){
-        var im = new Image(); im.decoding = 'async'; im.src = 'assets/pig/p_' + (kk < 10 ? '0' + kk : kk) + '.webp';
-        (im.decode ? im.decode() : new Promise(function(r){ im.onload = r; })).then(function(){ src[kk] = im; prescale(kk); dirty = true; schedule(); }, function(){});
+        var im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false;
+        im.src = 'assets/pig/p_' + (kk < 10 ? '0' + kk : kk) + '.webp';
+        stack.appendChild(im); imgs[kk] = im;
+        (im.decode ? im.decode() : new Promise(function(r){ im.onload = r; })).then(function(){ ok[kk] = true; if (shownF < 0 || !ok[shownF]) showFrame(S.f, true); }, function(){});
       })(i); }
+    }
+    function showFrame(f, force){
+      var t = -1; for (var d = 0; d < N && t < 0; d++){ if (ok[f - d]) t = f - d; else if (ok[f + d]) t = f + d; }
+      if (t < 0 || (t === shownF && !force)) return;
+      if (imgs[shownF]) imgs[shownF].classList.remove('on');
+      imgs[t].classList.add('on'); shownF = t;
     }
     if ('IntersectionObserver' in window){
       var io = new IntersectionObserver(function(es){ if (es[0].isIntersecting){ loadFrames(); io.disconnect(); } }, {rootMargin: '200% 0px'});
@@ -1134,8 +1141,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
       if (cw === cv.width && ch === cv.height){ return; }        // nada mudou: não recria (evita piscar no scroll)
       k = nk; box.style.width = (W * k) + 'px'; box.style.height = ((H + TOP) * k) + 'px';
       cv.width = cw; cv.height = ch;
-      fw = Math.round(W * k * dpr); fh = Math.round(H * k * dpr);
-      for (var i = 0; i < N; i++) prescale(i);
+      stack.style.top = (TOP * k) + 'px'; stack.style.height = (H * k) + 'px';
       dirty = true; draw();
     }
     window.addEventListener('resize', layout);
@@ -1143,19 +1149,12 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
     // estado atual (só redesenha quando algo muda)
     var S = {f: 0, hop: 0, coins: []}, dirty = true, raf = 0, lastChip = '';
     function schedule(){ if (!raf) raf = requestAnimationFrame(function(){ raf = 0; draw(); }); }
-    function nearest(f){ for (var d = 0; d < N; d++){ if (frames[f - d]) return frames[f - d]; if (frames[f + d]) return frames[f + d]; } return null; }
     function draw(){
       if (!dirty) return; dirty = false;
+      showFrame(S.f);
+      var hopY = -S.hop * 22, squash = S.hop * .035;
+      stack.style.transform = S.hop > .001 ? 'translate3d(0,' + (hopY * k).toFixed(2) + 'px,0) scale(' + (1 + squash * .7).toFixed(4) + ',' + (1 - squash).toFixed(4) + ')' : '';
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-      var hopY = -S.hop * 22, fr = nearest(S.f);
-      if (fr){
-        if (S.hop > .001){   // pulinho: leve achatamento só nesse instante
-          var squash = S.hop * .035, sx = 1 + squash * .7, sy = 1 - squash;
-          g.setTransform(sx, 0, 0, sy, fw * (1 - sx) / 2, cv.height * (1 - sy) + hopY * k * dpr);
-          g.drawImage(fr, 0, Math.round(TOP * k * dpr));
-          g.setTransform(1, 0, 0, 1, 0, 0);
-        } else g.drawImage(fr, 0, Math.round(TOP * k * dpr));   // cópia direta, em posição inteira
-      }
       var s = k * dpr;
       g.setTransform(s, 0, 0, s, 0, 0);
       g.save(); g.beginPath(); g.rect(0, 0, W, TOP + SLOT_Y + hopY); g.clip();
@@ -1206,7 +1205,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);padding-bloc
           tilt: Math.sin(eout(fall) * Math.PI) * .18 * (1 - sstep(sink))
         });
       });
-      var changed = f !== S.f || Math.abs(hop - S.hop) > .001 || coins.length || S.coins.length;
+      var changed = f !== S.f || Math.abs(hop - S.hop) > .001 || coins.length || S.coins.length;   // nada muda = nada é redesenhado
       S.f = f; S.hop = hop; S.coins = coins;
       if (changed){ dirty = true; schedule(); }
       deposit(n);
