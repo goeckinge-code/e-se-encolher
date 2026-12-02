@@ -81,6 +81,7 @@ char = function (id, o) {
   P.push(`<g id="${id}-head">`);
   for (const s of [-1, 1]) P.push(`<circle cx="${s * (R - 2)}" cy="${hy + 14}" r="30" fill="${sk}" ${st}/><path d="M${s * (R + 4)},${hy + 4} q${-s * 12},10 0,22" fill="none" stroke="${skD}" stroke-width="6" stroke-linecap="round"/>`);
   if (o.hair === 'bun') P.push(`<circle cx="0" cy="${hy - R - 18}" r="48" fill="${o.hairCol}" ${st}/>`);
+  if (o.hair === 'pigtails') for (const s2 of [-1, 1]) P.push(`<circle cx="${s2 * (R + 18)}" cy="${hy - 30}" r="50" fill="${o.hairCol}" ${st}/><circle cx="${s2 * (R - 18)}" cy="${hy - 56}" r="16" fill="${o.tie || '#e8453c'}" ${st}/>`);
   if (o.hair === 'curly') for (let i = 0; i < 10; i++) { const a = Math.PI * (1.02 + i * .1); P.push(`<circle cx="${Math.cos(a) * R}" cy="${hy + Math.sin(a) * R}" r="42" fill="${o.hairCol}" ${st}/>`); }
   if (o.hair === 'long') P.push(`<path d="M${-R - 10},${hy - 20} Q${-R - 20},${hy + 150} ${-R + 30},${hy + 170} L${R - 30},${hy + 170} Q${R + 20},${hy + 150} ${R + 10},${hy - 20} Z" fill="${o.hairCol}" ${st}/>`);
   P.push(`<circle cx="0" cy="${hy}" r="${R}" fill="${sk}" ${st}/>`);
@@ -96,7 +97,7 @@ char = function (id, o) {
       <path d="M${R * .2},${hy - R - 30} Q${R * .9},${hy - R} ${R + 8},${hy - 36} Q${R * .6},${hy - 46} ${R * .2},${hy - R - 30} Z" fill="${shade(o.cap, .8)}" opacity=".7"/>
       <path d="M${R - 14},${hy - 52} Q${R + 74},${hy - 64} ${R + 100},${hy - 38} Q${R + 46},${hy - 22} ${R - 10},${hy - 30} Z" fill="${o.cap}" ${st}/>
       <circle cx="0" cy="${hy - R - 34}" r="11" fill="${o.cap}" ${st}/><path d="M${-R * .55},${hy - R + 16} Q${-R * .2},${hy - R - 14} ${R * .1},${hy - R - 6}" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="9" stroke-linecap="round"/></g>`);
-  } else if (o.hair === 'short' || o.hair === 'curly' || o.hair === 'bun' || o.hair === 'long') {
+  } else if (o.hair === 'short' || o.hair === 'curly' || o.hair === 'bun' || o.hair === 'long' || o.hair === 'pigtails') {
     P.push(`<path d="M${-R + 2},${hy - 8} Q${-R + 4},${hy - R - 18} 0,${hy - R - 12} Q${R - 4},${hy - R - 18} ${R - 2},${hy - 8} Q${R - 20},${hy - 66} ${R * .2},${hy - 80} Q0,${hy - 62} ${-R * .3},${hy - 82} Q${-R + 26},${hy - 70} ${-R + 2},${hy - 8} Z" fill="${o.hairCol}" ${st}/>`);
     if (o.hair === 'short') P.push(dots(0, hy - 30, R * .95, R * .95, 27, shade(o.hairCol, 2.2)));
     else P.push(`<path d="M${-R * .5},${hy - R + 6} Q${-R * .2},${hy - R - 8} ${R * .1},${hy - R}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="8" stroke-linecap="round"/>`);
