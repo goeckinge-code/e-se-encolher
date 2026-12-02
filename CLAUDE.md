@@ -45,6 +45,12 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
     no gancho (`titleSvg`/`showTitle`); legenda branca no asfalto (y≈1745) com a palavra falada em amarelo;
   - cortes a cada ~2 s, closes para as reações, câmera sempre se movendo.
   Detalhes em `estilo-cartoon/GUIA.md` (seção "Estilo 2").
+- **Motor do estilo 2, versão nova (desde o ep12):** braço com cotovelo (`elbowL`/`elbowR` em graus; o antebraço balança atrasado ao andar);
+  `swingL`/`swingR` (0–1) travam o braço que segura algo; **objeto na mão com `hold(propId, charId, 'L'|'R', {s, rot, dx, dy, follow})`**
+  (desenhe o objeto com a origem no ponto da pega e chame depois do `setChar`); `handXY()` dá o ponto da mão.
+  Andar novo: quadril balança, pé encosta e amassa o corpo, cabeça compensa. Cenário vivo automático (`AMBIENT`, chamado pelo motor):
+  sol, nuvens andando, passarinhos voando e pousados no fio, pipa, árvores balançando, gato, borboletas, lixeira, bicicleta, vasos e folhas
+  no `bairro()`; cozinha detalhada com `cozinha2()` (relógio, cortina mexendo, geladeira, fogão). Use sempre.
 
 ## Série interativa "O Picolé do Caio" (TESTE, a partir de dez/2026)
 - O Caio mora com a mãe e a Lia num quartinho de aluguel e **vende picolé** (isopor azul, plaquinha "PICOLÉ R$ 3").
@@ -55,6 +61,7 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
   e **Dona Zefa** (vizinha fofoqueira de bobes e roupão florido, na janela; "Ihhh, menino…").
 - Cap. 1 "O gás acabou" (meta R$ 110; Seu Valdemar cobra R$ 50; A paga aluguel / B foge): `roteiros/caio-interativo-cap01.md`, vídeo `renders/ep10-picole-cap01.mp4` (40s; código `cartoon2d/episodios/ep10-picole-cap01.js` com botijão, isopor, barra da meta, carimbo, cartão "AGORA É COM VOCÊ" e cartões A/B reaproveitáveis).
 - Cap. 2 "Guerra de picolé" (venceu A; prestação de contas; gás comprado; o Bruno vende a R$ 2 na frente; A baixa pra R$ 1,50 / B picolé de sabor maluco): `roteiros/caio-interativo-cap02.md`, vídeo `renders/ep11-picole-cap02.mp4` (42s). Cap. 1 rendeu 84 curtidas + 20 seguidores = R$ 284 (constantes `CURTIDAS`, `SEGUIDORES` no topo do código); saldo depois do gás R$ 174. A % da votação na tela (68%/32%) é ilustrativa.
+- Cap. 3 "O Picolé Maluco" (venceu B; Cap. 2 rendeu 45 curtidas + 10 seguidores = R$ 145; manga com pimenta a R$ 5 vira febre, saldo R$ 409; isopor pequeno; A compra freezer velho de R$ 300 / B vira sócio do Bruno): `roteiros/caio-interativo-cap03.md`, vídeo `renders/ep12-picole-cap03.mp4` (48s).
 - Se o usuário disser que o teste não performou, voltar ao formato normal ("Na minha cidade…").
 
 ## Outros estilos do canal

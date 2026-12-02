@@ -53,14 +53,17 @@ char = function (id, o) {
   if (o.sit) P.push(`<rect x="${-tw / 2 - 6}" y="${hipY - 46}" width="${tw + 12}" height="60" rx="28" fill="${o.dress || pantsCol}" ${st}/>`);
   // ---------------- braços (manga + antebraço + mão em luva)
   const arm = side => {
-    const sx = side * (tw / 2 - 8), len = kid ? 140 : 162, w = o.belly || o.tank ? 42 : 40;
-    const sleeveCol = o.sleeveLong ? o.shirt : o.shirt;
+    const sx = side * (tw / 2 - 8), len = kid ? 140 : 162, w = o.belly || o.tank ? 42 : 40, up = Math.round(len * .5);
+    const sleeveCol = o.shirt;
     const fore = o.sleeveLong ? o.shirt : sk;
-    return `<g id="${id}-arm${side > 0 ? 'L' : 'R'}">
-      <rect x="${sx - w / 2}" y="${shY - 6}" width="${w}" height="${len}" rx="${w / 2}" fill="${fore}" ${st}/>
-      ${o.tank ? '' : `<path d="M${sx - 30},${shY - 26} Q${sx},${shY - 40} ${sx + 30},${shY - 26} L${sx + 28},${shY + (o.sleeveLong ? len - 30 : 58)} Q${sx},${shY + (o.sleeveLong ? len - 20 : 66)} ${sx - 28},${shY + (o.sleeveLong ? len - 30 : 58)} Z" fill="${sleeveCol}" ${st}/>
-      <path d="M${sx + side * 10},${shY - 10} l0,${o.sleeveLong ? len - 50 : 50}" stroke="${shade(o.shirt, .78)}" stroke-width="10" stroke-linecap="round" opacity=".7"/>`}
-      <g transform="translate(${sx},${shY + len})"><path d="M-27,-6 Q-30,26 0,30 Q30,26 27,-6 Q24,-24 0,-24 Q-24,-24 -27,-6 Z" fill="${o.glove || sk}" ${st}/><path d="M${-side * 26},-4 q${-side * 14},4 ${-side * 6},18" fill="${o.glove || sk}" ${st}/></g></g>`;
+    const sl = o.sleeveLong ? up + 12 : 58;
+    const S = side > 0 ? 'L' : 'R';
+    return `<g id="${id}-arm${S}">
+      <rect x="${sx - w / 2}" y="${shY - 6}" width="${w}" height="${up + w / 2 + 6}" rx="${w / 2}" fill="${fore}" ${st}/>
+      <g id="${id}-fore${S}"><rect x="${sx - w / 2 + 1}" y="${shY + up - w / 2}" width="${w - 2}" height="${len - up + w / 2}" rx="${w / 2}" fill="${fore}" ${st}/>
+      <g transform="translate(${sx},${shY + len})"><path d="M-27,-6 Q-30,26 0,30 Q30,26 27,-6 Q24,-24 0,-24 Q-24,-24 -27,-6 Z" fill="${o.glove || sk}" ${st}/><path d="M${-side * 26},-4 q${-side * 14},4 ${-side * 6},18" fill="${o.glove || sk}" ${st}/><circle class="hp" cx="0" cy="6" r="1" fill="none"/></g></g>
+      ${o.tank ? '' : `<path d="M${sx - 30},${shY - 26} Q${sx},${shY - 40} ${sx + 30},${shY - 26} L${sx + 28},${shY + sl} Q${sx},${shY + sl + 8} ${sx - 28},${shY + sl} Z" fill="${sleeveCol}" ${st}/>
+      <path d="M${sx + side * 10},${shY - 10} l0,${sl - 8}" stroke="${shade(o.shirt, .78)}" stroke-width="10" stroke-linecap="round" opacity=".7"/>`}</g>`;
   };
   P.push(arm(-1), arm(1));
   // ---------------- tronco (camiseta com sombra lateral, dobras, gola, bolso)
@@ -144,39 +147,84 @@ char = function (id, o) {
   P.push(`<g id="${id}-tears" display="none">${[-1, 1].map(s => `<path d="M${s * ex - 8},${ey + ery - 4} L${s * ex + 8},${ey + ery - 4} L${s * ex + 10},${ey + 120} Q${s * ex},${ey + 132} ${s * ex - 10},${ey + 120} Z" fill="#7cc6ff" stroke="${OL2}" stroke-width="5"/>`).join('')}</g>`);
   P.push(`<g id="${id}-mad" display="none" transform="translate(${R * .62},${hy - R * .72})">${[0, 90, 180, 270].map(r => `<path d="M8,-30 Q8,-8 30,-8" fill="none" stroke="#e8453c" stroke-width="11" stroke-linecap="round" transform="rotate(${r})"/>`).join('')}</g>`);
   P.push(`</g></g>`);
-  return { svg: `<g id="${id}">${P.join('')}</g>`, geo: { R, hy, shY, tw, torsoTop, torsoBot, hipY, kid, ex, ey, lx, v2: 1 } };
+  return { svg: `<g id="${id}">${P.join('')}</g>`, geo: { R, hy, shY, tw, torsoTop, torsoBot, hipY, kid, ex, ey, lx, v2: 1, up: Math.round((kid ? 140 : 162) * .5) } };
 };
 
-// setChar do estilo 2: reaproveita o original e troca a passada (pé que sobe, corpo que balança)
+// setChar do estilo 2: andar com quadril balançando, pé que sobe e encosta (amassa o corpo), braços que vão e voltam
+// com o antebraço atrasado (cotovelo). Extras: elbowL/elbowR (graus, dobra o antebraço pra dentro/cima),
+// swingL/swingR (0..1, quanto o braço balança ao andar; 0 = braço segurando algo firme).
 const setChar1 = setChar;
 setChar = function (id, st) {
   setChar1(id, { ...st, walk: 0 });
   const g = C[id]; if (!g || !g.v2) return;
-  const t = st.t || 0;
+  const t = st.t || 0, seed = st.seed || 0;
+  const sx = g.tw / 2 - 8;
+  const stretch = (k, x) => k && k !== 1 ? ` translate(${x},${g.shY}) scale(${Math.pow(k, -.12)},${k}) translate(${-x},${-g.shY})` : '';
+  const elbow = (S, side, e) => { const f = $(id + '-fore' + S); if (f) f.setAttribute('transform', `rotate(${side * e},${side * sx},${g.shY + g.up})`); };
+  const idle = Math.sin(t * 2.1 + seed) * 3;
   if (st.walk) {
-    const ph = t * st.walk * Math.PI * 2, s = Math.sin(ph);
-    const upL = Math.max(0, s), upR = Math.max(0, -s);
+    const ph = t * st.walk * Math.PI * 2, s = Math.sin(ph), c = Math.cos(ph);
+    const upL = Math.pow(Math.max(0, s), 1.3), upR = Math.pow(Math.max(0, -s), 1.3);
     for (const [leg, up, side] of [['legL', upL, 1], ['legR', upR, -1]]) {
-      $(id + '-' + leg).setAttribute('transform', `translate(${side * up * 4},${-up * 34})`);
-      $(id + '-' + leg).querySelector('.shin').setAttribute('transform', `translate(0,${g.hipY}) scale(1,${1 - up * .25}) translate(0,${-g.hipY})`);
+      $(id + '-' + leg).setAttribute('transform', `translate(${side * up * 5},${-up * 42}) rotate(${side * up * 7},${side * g.lx},0)`);
+      $(id + '-' + leg).querySelector('.shin').setAttribute('transform', `translate(0,${g.hipY}) scale(1,${1 - up * .3}) translate(0,${-g.hipY})`);
     }
-    const bob = -Math.abs(Math.cos(ph)) * 10;
-    const br = Math.sin(t * 3.2 + (st.seed || 0)) * .01;
-    $(id + '-body').setAttribute('transform', `rotate(${(st.lean || 0) + s * 2.5},0,0) translate(0,${bob}) scale(${1 - br},${1 + br + (st.squash || 0)})`);
-    const sx = g.tw / 2 - 8, sw = s * 16;
-    const stretch = (k, x) => k && k !== 1 ? ` translate(${x},${g.shY}) scale(${Math.pow(k, -.12)},${k}) translate(${-x},${-g.shY})` : '';
-    $(id + '-armR').setAttribute('transform', `rotate(${(st.armR ?? 8) + sw},${-sx},${g.shY})${stretch(st.armRlen, -sx)}`);
-    $(id + '-armL').setAttribute('transform', `rotate(${-((st.armL ?? 8) - sw)},${sx},${g.shY})${stretch(st.armLlen, sx)}`);
+    const contact = Math.pow(1 - Math.abs(s), 6);            // pé encostando no chão
+    const bob = -Math.abs(s) * 14 + contact * 4;
+    const sway = s * 8;
+    const sq = contact * .035;
+    $(id + '-body').setAttribute('transform', `translate(${sway},0) rotate(${(st.lean || 0) + s * 3},0,0) translate(0,${bob}) scale(${1 + sq * .6},${1 - sq + (st.squash || 0)})`);
+    const tilt = (st.tilt || 0) - s * 3.5 + Math.sin(t * 1.7 + seed) * 1;
+    $(id + '-head').setAttribute('transform', `rotate(${tilt},0,${g.torsoTop}) translate(0,${(st.headY || 0) + Math.abs(c) * 3})`);
+    // braço oposto à perna que sobe vai "pra frente": sobe um pouco, encurta e dobra o cotovelo
+    const lag = Math.sin(ph - .55);
+    for (const [S, side, base, fw, sw0, el] of [['R', -1, st.armR ?? 10, s, st.swingR ?? 1, st.elbowR], ['L', 1, st.armL ?? 10, -s, st.swingL ?? 1, st.elbowL]]) {
+      const k = sw0, fwd = Math.max(0, fw) * k, lg = (side < 0 ? lag : -lag) * k;
+      const ang = base + fw * 9 * k;
+      const shorten = 1 - fwd * .1;
+      $(id + '-arm' + S).setAttribute('transform', `rotate(${side < 0 ? ang : -ang},${side * sx},${g.shY})${stretch((side < 0 ? st.armRlen : st.armLlen) || shorten, side * sx)}`);
+      elbow(S, side, (el ?? 12) + Math.max(0, lg) * 38 * k + fwd * 10);
+    }
   } else {
     for (const leg of ['legL', 'legR']) { const sh = $(id + '-' + leg).querySelector('.shin'); if (sh) sh.removeAttribute('transform'); }
+    elbow('R', -1, (st.elbowR ?? 10) + idle);
+    elbow('L', 1, (st.elbowL ?? 10) - idle);
   }
 };
 
+// objeto na mão: coloca o elemento `pid` (desenhado com o centro no ponto da pega) na mão do personagem.
+// side 'L' = mão do lado direito da tela, 'R' = lado esquerdo. o = {dx, dy, rot, s, follow}
+// follow=1 gira junto com o antebraço; senão fica em pé (só acompanha posição e tamanho).
+function hold(pid, cid, side = 'L', o = {}) {
+  const p = $(pid), f = $(cid + '-fore' + side); if (!p || !f) return;
+  const hp = f.querySelector('.hp'), par = p.parentNode;
+  const A = hp.getScreenCTM(), B = par.getScreenCTM(); if (!A || !B) return;
+  const M = B.inverse().multiply(A);
+  const sc = Math.sqrt(Math.abs(M.a * M.d - M.b * M.c)), s = (o.s ?? 1);
+  p.setAttribute('display', 'inline');
+  if (o.follow) p.setAttribute('transform', `matrix(${M.a},${M.b},${M.c},${M.d},${M.e},${M.f}) translate(${o.dx || 0},${o.dy || 0}) rotate(${o.rot || 0}) scale(${s})`);
+  else p.setAttribute('transform', `translate(${M.e},${M.f}) scale(${sc}) translate(${o.dx || 0},${o.dy || 0}) rotate(${o.rot || 0}) scale(${s})`);
+}
+// ponto da mão em coordenadas da cena (para moedas/objetos que saem da mão)
+function handXY(cid, side = 'L', ref) {
+  const f = $(cid + '-fore' + side); if (!f) return [0, 0];
+  const A = f.querySelector('.hp').getScreenCTM(), B = (ref || $(cid).parentNode).getScreenCTM(); if (!A || !B) return [0, 0];
+  const M = B.inverse().multiply(A); return [M.e, M.f];
+}
+
 // ------------------------------------------------------------------ bairro em camadas
-const cloud = (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-110,30 Q-130,-20 -70,-30 Q-50,-80 10,-60 Q60,-90 90,-40 Q140,-30 120,30 Z" fill="#fff" opacity=".95"/></g>`;
+const cloud = (x, y, s = 1, v = 10) => `<g class="amb-cloud" data-x="${x}" data-v="${v}"><g transform="translate(${x},${y}) scale(${s})"><path d="M-110,30 Q-130,-20 -70,-30 Q-50,-80 10,-60 Q60,-90 90,-40 Q140,-30 120,30 Z" fill="#fff" opacity=".95"/><path d="M-100,28 Q0,44 116,28" fill="none" stroke="#d6ecf8" stroke-width="10" stroke-linecap="round"/></g></g>`;
+const birdFly = (x, y, v, s = 1, p = 0) => `<g class="amb-bird" data-x="${x}" data-y="${y}" data-v="${v}" data-s="${s}" data-p="${p}"><path class="w" d="M-26,0 Q-13,-16 0,0 Q13,-16 26,0" fill="none" stroke="${OL2}" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="${OL2}"/></g>`;
+const kite = (x, y, col = '#e8453c', col2 = '#ffd23f') => `<g class="amb-kite" data-x="${x}" data-y="${y}"><path d="M0,-60 L44,0 L0,70 L-44,0 Z" fill="${col}" stroke="${OL2}" stroke-width="5"/><path d="M0,-60 L0,70 M-44,0 L44,0" stroke="${OL2}" stroke-width="3"/><path d="M0,-60 L44,0 L0,0 Z" fill="${col2}"/>
+  <path class="tail" d="M0,70 q20,40 0,80 q-20,40 0,80" fill="none" stroke="${OL2}" stroke-width="3"/>${[0, 1, 2].map(i => `<path d="M-10,${100 + i * 50} l20,0" stroke="${[col, col2, '#3b8fe0'][i]}" stroke-width="10" stroke-linecap="round"/>`).join('')}
+  <path d="M0,10 Q-300,500 -700,1200" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/></g>`;
 function skyBlue(id = '') {
-  return `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb6ec"/><stop offset=".55" stop-color="#9fd6f5"/><stop offset="1" stop-color="#cfeefb"/></linearGradient></defs>
-    <rect x="-300" y="-300" width="1700" height="2600" fill="url(#skyg)"/><g ${id ? `id="${id}"` : ''}>${cloud(160, 220, 1.1)}${cloud(820, 160, .9)}${cloud(1300, 260, 1)}${cloud(-300, 180, .8)}</g>`;
+  return `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb6ec"/><stop offset=".55" stop-color="#9fd6f5"/><stop offset="1" stop-color="#cfeefb"/></linearGradient>
+    <radialGradient id="sung"><stop offset=".5" stop-color="#fff6c2" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c2" stop-opacity="0"/></radialGradient></defs>
+    <rect x="-300" y="-300" width="1700" height="2600" fill="url(#skyg)"/>
+    <g ${id ? `id="${id}"` : ''}><circle cx="930" cy="110" r="190" fill="url(#sung)"/><g class="amb-spin" data-cx="930" data-cy="110" data-v="8">${Array.from({ length: 12 }, (_, i) => `<path d="M930,110 L${930 + Math.cos(i * .5236) * 170},${110 + Math.sin(i * .5236) * 170}" stroke="#fff3a6" stroke-width="16" stroke-linecap="round" opacity=".55"/>`).join('')}</g><circle cx="930" cy="110" r="78" fill="#ffe25c" stroke="#ffc93c" stroke-width="8"/>
+    ${cloud(160, 230, 1.1, 14)}${cloud(820, 330, .9, 9)}${cloud(1300, 260, 1, 12)}${cloud(-300, 180, .8, 16)}${cloud(500, 120, .6, 6)}${cloud(1700, 150, .7, 8)}
+    ${kite(250, 470)}${birdFly(100, 380, 90, .9, 0)}${birdFly(170, 420, 90, .7, 1.3)}${birdFly(40, 440, 90, .6, 2.1)}${birdFly(900, 560, -70, .8, .7)}${birdFly(1600, 300, 110, .7, 2.6)}</g>`;
 }
 // morro ao fundo com casinhas desbotadas
 function hills(y0 = 980, w = 2600) {
@@ -205,7 +253,7 @@ function house2(x, w, h, col, o = {}) {
   return s;
 }
 function tree2(x, y0 = 1430, s = 1) {
-  return `<g transform="translate(${x},${y0}) scale(${s})"><rect x="-16" y="-300" width="32" height="300" fill="#7a4a26" stroke="${OL2}" stroke-width="6"/>${[[-70, -320, 90], [60, -330, 95], [0, -420, 110]].map(([bx, by, r]) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="#3f9a4f" stroke="${OL2}" stroke-width="7"/>`).join('')}<circle cx="-20" cy="-450" r="34" fill="#6fd17a" opacity=".7"/></g>`;
+  return `<g class="amb-sway" data-x="${x}" data-y="${y0}" data-p="${x % 7}"><g transform="translate(${x},${y0}) scale(${s})"><rect x="-16" y="-300" width="32" height="300" fill="#7a4a26" stroke="${OL2}" stroke-width="6"/>${[[-70, -320, 90], [60, -330, 95], [0, -420, 110]].map(([bx, by, r]) => `<circle cx="${bx}" cy="${by}" r="${r}" fill="#3f9a4f" stroke="${OL2}" stroke-width="7"/>`).join('')}<circle cx="-20" cy="-450" r="34" fill="#6fd17a" opacity=".7"/>${[[-90, -300], [70, -360], [10, -470], [-30, -360]].map(([fx, fy]) => `<circle cx="${fx}" cy="${fy}" r="9" fill="#e8453c" stroke="${OL2}" stroke-width="3"/>`).join('')}</g></g>`;
 }
 function pole(x, y0 = 1430, h = 900) {
   return `<rect x="${x - 14}" y="${y0 - h}" width="28" height="${h}" fill="#8a8796" stroke="${OL2}" stroke-width="6"/><rect x="${x - 90}" y="${y0 - h + 50}" width="180" height="20" fill="#8a8796" stroke="${OL2}" stroke-width="6"/><circle cx="${x - 70}" cy="${y0 - h + 42}" r="9" fill="#e9e2cf" stroke="${OL2}" stroke-width="4"/><circle cx="${x + 70}" cy="${y0 - h + 42}" r="9" fill="#e9e2cf" stroke="${OL2}" stroke-width="4"/>`;
@@ -240,8 +288,71 @@ function bairro(tag, o = {}) {
   let mid = houses.map(([x, w, h, c, oo]) => house2(x, w, h, c, { ...oo, y0 })).join('');
   const px = o.poles || [-300, 380, 1060, 1740, 2420];
   mid += (o.trees || [300, 1240, 2160]).map(x => tree2(x, y0, .95)).join('') + px.map(x => pole(x, y0)).join('') + wires2(px, y0);
+  if (o.rich !== false) mid += bairroExtras(px, y0);
   return skyBlue(tag + 'cl') + `<g id="${tag}far">${hills(y0 - 330)}</g><g id="${tag}mid">${mid}</g><g id="${tag}st">${street2(y0)}</g>`;
 }
+const perch = (x, y, col = '#7a5a3a', p = 0) => `<g class="amb-perch" data-p="${p}" transform="translate(${x},${y})"><ellipse cx="0" cy="-12" rx="16" ry="13" fill="${col}" stroke="${OL2}" stroke-width="4"/><g class="hd"><circle cx="10" cy="-26" r="9" fill="${col}" stroke="${OL2}" stroke-width="4"/><path d="M18,-27 l9,3 l-9,3 Z" fill="#f5c531" stroke="${OL2}" stroke-width="2"/><circle cx="12" cy="-28" r="2" fill="${OL2}"/></g><path d="M-14,-10 l-12,6" stroke="${OL2}" stroke-width="5" stroke-linecap="round"/></g>`;
+const catSit = (x, y, col = '#f0a04b') => `<g transform="translate(${x},${y})"><path class="amb-tail" d="M24,-10 Q70,-10 64,-60" fill="none" stroke="${OL2}" stroke-width="16" stroke-linecap="round"/><path class="amb-tail" d="M24,-10 Q70,-10 64,-60" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round"/>
+  <ellipse cx="0" cy="-34" rx="36" ry="34" fill="${col}" stroke="${OL2}" stroke-width="5"/><path d="M-28,-84 L-30,-118 L-8,-98 Z M28,-84 L30,-118 L8,-98 Z" fill="${col}" stroke="${OL2}" stroke-width="5" stroke-linejoin="round"/><circle cx="0" cy="-82" r="32" fill="${col}" stroke="${OL2}" stroke-width="5"/>
+  <path d="M-16,-86 q5,-5 10,0 M6,-86 q5,-5 10,0" fill="none" stroke="${OL2}" stroke-width="4" stroke-linecap="round"/><path d="M-4,-74 l8,0 l-4,5 Z" fill="#ff8f9a"/></g>`;
+const lixeira = x => `<g transform="translate(${x},1430)"><rect x="-40" y="-120" width="80" height="120" rx="8" fill="#3fae6a" stroke="${OL2}" stroke-width="6"/><rect x="-48" y="-134" width="96" height="22" rx="8" fill="#2f8a4e" stroke="${OL2}" stroke-width="6"/><path d="M-20,-96 l0,76 M0,-96 l0,76 M20,-96 l0,76" stroke="#2f8a4e" stroke-width="5"/></g>`;
+const vaso = (x, col = '#e8453c') => `<g transform="translate(${x},1430)"><path d="M-30,-60 L30,-60 L22,0 L-22,0 Z" fill="#c96a4a" stroke="${OL2}" stroke-width="5"/>${[[-18, -82], [0, -100], [18, -80]].map(([a, b]) => `<path d="M0,-60 Q${a / 2},${(b - 60) / 2} ${a},${b}" fill="none" stroke="#3f9a4f" stroke-width="6"/><circle cx="${a}" cy="${b}" r="13" fill="${col}" stroke="${OL2}" stroke-width="4"/>`).join('')}</g>`;
+const bike = x => `<g transform="translate(${x},1430)" fill="none" stroke="${OL2}" stroke-width="6">${[-70, 70].map(c => `<circle cx="${c}" cy="-50" r="46" fill="rgba(255,255,255,.15)"/><circle cx="${c}" cy="-50" r="6" fill="${OL2}"/>`).join('')}<path d="M-70,-50 L-20,-120 L50,-120 L70,-50 M-20,-120 L0,-50 L50,-120 M-30,-140 L-6,-140 M50,-120 L44,-150 L64,-156" stroke="#e8453c" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const butterfly = (x, y, col = '#ffd23f', p = 0) => `<g class="amb-fly" data-x="${x}" data-y="${y}" data-p="${p}"><g class="wg"><path d="M0,0 Q-24,-26 -20,4 Q-14,18 0,0 Q14,18 20,4 Q24,-26 0,0 Z" fill="${col}" stroke="${OL2}" stroke-width="3"/></g></g>`;
+function bairroExtras(px, y0) {
+  let s = '';
+  // passarinhos pousados no fio, perto dos postes
+  px.forEach((x, i) => { if (i % 2 === 0) s += perch(x + 60, y0 - 900 + 48, ['#7a5a3a', '#4a6fa5', '#c9583a'][i % 3], i) + perch(x + 110, y0 - 900 + 52, '#7a5a3a', i + 1.7); });
+  s += catSit(-240, y0 - 170) + catSit(1430, y0 - 170, '#8a8796');
+  s += lixeira(420) + vaso(870) + vaso(940, '#f5c531') + bike(1250) + lixeira(2060) + vaso(1700, '#e86fa0');
+  s += butterfly(820, 1230, '#ffd23f', 0) + butterfly(1760, 1200, '#7fc8f5', 2) + butterfly(-60, 1240, '#ff8fb1', 4);
+  // bueiro e folhas na calçada
+  s += `<g transform="translate(700,1560)"><ellipse rx="70" ry="16" fill="#8a8796" stroke="${OL2}" stroke-width="5"/>${[-40, -20, 0, 20, 40].map(x => `<path d="M${x},-10 l0,20" stroke="${OL2}" stroke-width="4"/>`).join('')}</g>`;
+  for (let i = 0; i < 14; i++) s += `<path d="M0,0 q8,-10 16,0 q-8,10 -16,0 Z" fill="${['#e8a33c', '#c9583a', '#9bc45a'][i % 3]}" stroke="${OL2}" stroke-width="2" transform="translate(${(i * 233) % 2800 - 300},${y0 + 20 + (i * 47) % 170}) rotate(${i * 47})"/>`;
+  return s;
+}
+
+// animação do ambiente (chamada pelo motor a cada quadro, para a cena visível)
+function AMBIENT(root, lt) {
+  root.querySelectorAll('.amb-cloud').forEach(e => { const x0 = +e.dataset.x, v = +e.dataset.v; const nx = ((x0 + v * lt + 600) % 2400 + 2400) % 2400 - 600; e.setAttribute('transform', `translate(${nx - x0},0)`); });
+  root.querySelectorAll('.amb-bird').forEach(e => {
+    const x0 = +e.dataset.x, y0 = +e.dataset.y, v = +e.dataset.v, sc = +e.dataset.s, p = +e.dataset.p;
+    const x = ((x0 + v * lt + 500) % 2100 + 2100) % 2100 - 500, y = y0 + Math.sin(lt * 1.4 + p) * 18;
+    e.setAttribute('transform', `translate(${x},${y}) scale(${sc * (v < 0 ? -1 : 1)},${sc})`);
+    e.querySelector('.w').setAttribute('transform', `scale(1,${Math.cos(lt * 13 + p * 3)})`);
+  });
+  root.querySelectorAll('.amb-kite').forEach(e => { const x0 = +e.dataset.x, y0 = +e.dataset.y; e.setAttribute('transform', `translate(${x0 + Math.sin(lt * .9) * 30},${y0 + Math.sin(lt * 1.3) * 18}) rotate(${Math.sin(lt * 1.6) * 10})`); e.querySelector('.tail').setAttribute('transform', `skewX(${Math.sin(lt * 3) * 12})`); });
+  root.querySelectorAll('.amb-spin').forEach(e => e.setAttribute('transform', `rotate(${lt * (+e.dataset.v)},${e.dataset.cx},${e.dataset.cy})`));
+  root.querySelectorAll('.amb-sway').forEach(e => e.setAttribute('transform', `rotate(${Math.sin(lt * 1.1 + (+e.dataset.p)) * 1.4},${e.dataset.x},${e.dataset.y})`));
+  root.querySelectorAll('.amb-perch').forEach(e => { const p = +e.dataset.p, hop = (lt + p) % 3.1 < .25 ? -Math.sin(((lt + p) % 3.1) / .25 * Math.PI) * 12 : 0; e.querySelector('.hd').setAttribute('transform', `rotate(${Math.sin(lt * 2.5 + p) > .6 ? -18 : 4},0,-18)`); e.setAttribute('transform', e.getAttribute('transform').replace(/ translate\(0,[^)]*\)$/, '') + ` translate(0,${hop})`); });
+  root.querySelectorAll('.amb-tail').forEach(e => e.setAttribute('transform', `rotate(${Math.sin(lt * 2.2) * 14},24,-10)`));
+  root.querySelectorAll('.amb-fly').forEach(e => { const x0 = +e.dataset.x, y0 = +e.dataset.y, p = +e.dataset.p; e.setAttribute('transform', `translate(${x0 + Math.sin(lt * .8 + p) * 70},${y0 + Math.sin(lt * 1.6 + p) * 30})`); e.querySelector('.wg').setAttribute('transform', `scale(${.3 + Math.abs(Math.cos(lt * 16 + p))},1)`); });
+  root.querySelectorAll('.amb-steam').forEach(e => { const p = ((lt * .7 + (+e.dataset.p || 0)) % 1); e.setAttribute('transform', `translate(0,${-p * 70})`); e.setAttribute('opacity', Math.sin(p * Math.PI) * .8); });
+  root.querySelectorAll('.amb-clock').forEach(e => e.setAttribute('transform', `rotate(${lt * 40},${e.dataset.cx},${e.dataset.cy})`));
+  root.querySelectorAll('.amb-curtain').forEach(e => e.setAttribute('transform', `skewX(${Math.sin(lt * 1.5) * 3})`));
+}
+
+// cozinha detalhada (azulejo, janela com céu e cortina, prateleira, relógio, geladeira, fogão à direita)
+function cozinha2(o = {}) {
+  const st = `stroke="${OL2}" stroke-width="7" stroke-linejoin="round"`;
+  let s = room2({ wall: o.wall || '#f2e2b0', floor: o.floor || '#b88a5a' });
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) s += `<rect x="${-140 + i * 150}" y="${800 + j * 150}" width="146" height="146" fill="${(i + j) % 2 ? '#fff' : '#dff1f0'}" stroke="#c9d6d4" stroke-width="4"/>`;
+  // janela com céu e cortina
+  s += `<rect x="330" y="300" width="300" height="280" fill="#9fd6f5" ${st}/>${cloud(430, 380, .45, 0)}<path d="M480,300 L480,580 M330,440 L630,440" stroke="${OL2}" stroke-width="6"/>
+    <g class="amb-curtain"><path d="M310,280 Q360,430 330,600 L390,600 Q380,430 410,280 Z" fill="#ff8fb1" ${st}/><path d="M650,280 Q600,430 630,600 L570,600 Q580,430 550,280 Z" fill="#ff8fb1" ${st}/></g><rect x="300" y="270" width="360" height="24" rx="10" fill="#a8613a" ${st}/>
+    <rect x="320" y="580" width="320" height="22" fill="#fff" ${st}/>${vaso(400).replace('translate(400,1430)', 'translate(400,582) scale(.7)')}`;
+  // prateleira com potes
+  s += `<rect x="-120" y="520" width="360" height="22" fill="#a8613a" ${st}/>${[[-80, '#e8453c'], [0, '#f5c531'], [80, '#3fae6a'], [160, '#7fc8f5']].map(([x, c]) => `<rect x="${x - 26}" y="440" width="52" height="80" rx="10" fill="${c}" ${st}/><rect x="${x - 30}" y="428" width="60" height="18" rx="6" fill="#fff" ${st}/>`).join('')}`;
+  // relógio
+  s += `<circle cx="800" cy="380" r="74" fill="#fff" ${st}/><circle cx="800" cy="380" r="6" fill="${OL2}"/><path d="M800,380 L800,330" stroke="${OL2}" stroke-width="8" stroke-linecap="round"/><path class="amb-clock" data-cx="800" data-cy="380" d="M800,380 L840,380" stroke="#e8453c" stroke-width="5" stroke-linecap="round"/>`;
+  // geladeira velha com ímãs
+  if (o.fridge !== false) s += `<rect x="-150" y="700" width="250" height="700" rx="26" fill="#eef1f6" ${st}/><path d="M-150,950 L100,950" stroke="${OL2}" stroke-width="6"/><rect x="60" y="760" width="16" height="140" rx="8" fill="#a9b0bf" ${st}/><rect x="60" y="990" width="16" height="200" rx="8" fill="#a9b0bf" ${st}/>
+    ${[[-100, 800, '#e8453c'], [-40, 860, '#3b8fe0'], [-110, 1040, '#f5c531']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="14" fill="${c}" ${st}/>`).join('')}<rect x="-80" y="1060" width="90" height="110" fill="#fff" stroke="${OL2}" stroke-width="4" transform="rotate(-6,-35,1115)"/><path d="M-66,1090 l60,0 M-66,1110 l50,0 M-66,1130 l60,0" stroke="#9fc6ef" stroke-width="5" transform="rotate(-6,-35,1115)"/>`;
+  // fogão
+  if (o.stove !== false) s += `<rect x="600" y="1000" width="420" height="400" rx="16" fill="#e9e9ef" ${st}/><rect x="620" y="960" width="380" height="50" rx="12" fill="#c3c9d6" ${st}/>${[710, 910].map(x => `<ellipse cx="${x}" cy="955" rx="66" ry="16" fill="#2b2745"/>`).join('')}<rect x="640" y="1120" width="340" height="220" rx="12" fill="#2b2745" ${st}/>${[680, 760, 840, 920].map(x => `<circle cx="${x}" cy="1060" r="14" fill="#fff" ${st}/>`).join('')}`;
+  return s;
+}
+
 // paralaxe: cam = quanto a câmera andou para a direita
 function parallax(tag, cam) {
   const f = $(tag + 'far'), m = $(tag + 'mid'), s = $(tag + 'st'), c = $(tag + 'cl');

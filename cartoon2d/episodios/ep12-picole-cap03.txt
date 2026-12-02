@@ -1,0 +1,46 @@
+Série interativa "O Picolé do Caio" — Capítulo 3: "O Picolé Maluco" (48s, estilo 2 + motor novo: cotovelo, hold(), andar novo, céu vivo)
+
+ELEVENLABS (copiar e colar)
+Vocês escolheram B: o picolé maluco!
+E o capítulo dois deu 45 curtidas e 10 seguidores: mais 145 reais!
+O Caio gastou sessenta reais em manga… e pimenta.
+A Lia provou primeiro. Saiu fumaça da orelha!
+Nasceu o Picolé Maluco. Cinco reais.
+O Seu Jair mordeu, ficou vermelho… e gritou: "Quero mais!"
+Virou febre! E a barraca do Bruno ficou vazia.
+Trinta picolés: cento e cinquenta reais!
+Mas o isopor era pequeno. Acabou tudo… e a fila continuou.
+Dona Zefa: "Ihhh, menino… tem um freezer velho ali por trezentos reais."
+E o Bruno: "Ou me ensina a receita e a gente vira sócio."
+Cada curtida é um real. Cada seguidor, dez.
+Comenta: A, o Caio compra o freezer e fica com 109 reais. B, vira sócio do Bruno e divide o lucro.
+
+TEXTO
+Vocês escolheram B: o picolé maluco!
+E o capítulo dois deu 45 curtidas e 10 seguidores: mais 145 reais!
+O Caio gastou sessenta reais em manga… e pimenta.
+A Lia provou primeiro. Saiu fumaça da orelha!
+Nasceu o Picolé Maluco. Cinco reais.
+O Seu Jair mordeu, ficou vermelho… e gritou: “Quero mais!”
+Virou febre! E a barraca do Bruno ficou vazia.
+Trinta picolés: cento e cinquenta reais!
+Mas o isopor era pequeno. Acabou tudo… e a fila continuou.
+Dona Zefa: “Ihhh, menino… tem um freezer velho ali por trezentos reais.”
+E o Bruno: “Ou me ensina a receita e a gente vira sócio.”
+Cada curtida é um real. Cada seguidor, dez.
+Comenta: A, o Caio compra o freezer e fica com 109 reais. B, vira sócio do Bruno e divide o lucro.
+
+COM TEMPOS
+[0:00.3 - 0:03.0] Vocês escolheram B: o picolé maluco!
+[0:03.2 - 0:07.0] E o capítulo dois deu 45 curtidas e 10 seguidores: mais 145 reais!
+[0:07.2 - 0:10.2] O Caio gastou sessenta reais em manga… e pimenta.
+[0:10.4 - 0:13.4] A Lia provou primeiro. Saiu fumaça da orelha!
+[0:13.6 - 0:16.4] Nasceu o Picolé Maluco. Cinco reais.
+[0:16.6 - 0:20.2] O Seu Jair mordeu, ficou vermelho… e gritou: “Quero mais!”
+[0:20.4 - 0:23.8] Virou febre! E a barraca do Bruno ficou vazia.
+[0:24.0 - 0:27.0] Trinta picolés: cento e cinquenta reais!
+[0:27.2 - 0:30.6] Mas o isopor era pequeno. Acabou tudo… e a fila continuou.
+[0:30.8 - 0:34.6] Dona Zefa: “Ihhh, menino… tem um freezer velho ali por trezentos reais.”
+[0:34.8 - 0:38.0] E o Bruno: “Ou me ensina a receita e a gente vira sócio.”
+[0:38.2 - 0:40.6] Cada curtida é um real. Cada seguidor, dez.
+[0:40.8 - 0:47.6] Comenta: A, o Caio compra o freezer e fica com 109 reais. B, vira sócio do Bruno e divide o lucro.

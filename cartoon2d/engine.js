@@ -60,6 +60,7 @@ function render(t) {
     const g = $('shot' + i); g.setAttribute('display', on ? 'inline' : 'none');
     if (!on) return;
     const lt = t - s.t0;
+    if (window.AMBIENT) AMBIENT(g, lt);
     s.b.update(lt);
     const c = s.b.cam ? s.b.cam(lt) : { s: 1, fx: 540, fy: 960 };
     $('cam' + i).setAttribute('transform', `translate(${(c.tx || 0)},0) translate(${c.fx},${c.fy}) scale(${c.s}) translate(${-c.fx},${-c.fy})`);
