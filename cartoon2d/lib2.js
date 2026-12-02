@@ -105,6 +105,7 @@ char = function (id, o) {
     for (const s of [-1, 1]) P.push(`<path d="M${s * (R - 6)},${hy + 6} q${s * 30},-34 ${s * 2},-70 q${s * -20},12 ${s * -24},34 Z" fill="#f2f2f2" ${st}/>`);
     P.push(`<path d="M-34,${hy - R + 28} Q0,${hy - R + 12} 34,${hy - R + 28}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="9" stroke-linecap="round"/>`);
   }
+  if (o.curlers) for (let i = 0; i < 5; i++) { const a2 = Math.PI * (1.15 + i * .175); P.push(`<rect x="${Math.cos(a2) * (R - 4) - 26}" y="${hy + Math.sin(a2) * (R - 4) - 18}" width="52" height="36" rx="16" fill="${['#ff8fb1', '#7fc8f5', '#ffd23f'][i % 3]}" ${st} transform="rotate(${a2 * 57.3 + 90},${Math.cos(a2) * (R - 4)},${hy + Math.sin(a2) * (R - 4)})"/>`); }
   // olhos grandes ovais
   const ex = kid ? 50 : 42, ey = hy - 2, erx = kid ? 33 : 27, ery = kid ? 40 : 33;
   P.push(`<g id="${id}-eyes">`);
@@ -137,7 +138,8 @@ char = function (id, o) {
     <g data-m="puff"><ellipse cx="0" cy="${my + 4}" rx="20" ry="10" fill="#7a1f2b" ${st}/></g>
     <g data-m="yuck"><path d="M-28,${my + 10} Q-14,${my} 0,${my + 10} Q14,${my + 20} 28,${my + 10}" fill="none" stroke="${OL2}" stroke-width="9" stroke-linecap="round"/><path d="M4,${my + 12} q10,26 22,2" fill="#ff6f7f" ${st}/></g>
   </g>`);
-  if (o.mustache) P.push(`<path d="M-54,${my - 10} Q-28,${my - 34} 0,${my - 16} Q28,${my - 34} 54,${my - 10} Q28,${my - 2} 0,${my - 12} Q-28,${my - 2} -54,${my - 10} Z" fill="#f4f4f4" ${st}/>`);
+  if (o.mustache === 'fino') P.push(`<path d="M-46,${my - 6} Q-24,${my - 22} 0,${my - 12} Q24,${my - 22} 46,${my - 6} Q24,${my - 12} 0,${my - 6} Q-24,${my - 12} -46,${my - 6} Z" fill="${o.mustacheCol || OL2}" stroke="${OL2}" stroke-width="3"/>`);
+  else if (o.mustache) P.push(`<path d="M-54,${my - 10} Q-28,${my - 34} 0,${my - 16} Q28,${my - 34} 54,${my - 10} Q28,${my - 2} 0,${my - 12} Q-28,${my - 2} -54,${my - 10} Z" fill="${o.mustacheCol || '#f4f4f4'}" ${st}/>`);
   P.push(`<g id="${id}-sweat" display="none"><path d="M${R - 10},${hy - 64} q15,24 0,36 q-15,-12 0,-36 Z" fill="#8fd3ff" stroke="${OL2}" stroke-width="5"/></g>`);
   P.push(`<g id="${id}-tears" display="none">${[-1, 1].map(s => `<path d="M${s * ex - 8},${ey + ery - 4} L${s * ex + 8},${ey + ery - 4} L${s * ex + 10},${ey + 120} Q${s * ex},${ey + 132} ${s * ex - 10},${ey + 120} Z" fill="#7cc6ff" stroke="${OL2}" stroke-width="5"/>`).join('')}</g>`);
   P.push(`<g id="${id}-mad" display="none" transform="translate(${R * .62},${hy - R * .72})">${[0, 90, 180, 270].map(r => `<path d="M8,-30 Q8,-8 30,-8" fill="none" stroke="#e8453c" stroke-width="11" stroke-linecap="round" transform="rotate(${r})"/>`).join('')}</g>`);

@@ -53,7 +53,7 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
 - **Todo capítulo tem um problema concreto de dinheiro e termina com A/B** (os dois lados com custo). Nada de doença/tema pesado.
 - Personagens fixos: **Seu Valdemar** (cobrador do aluguel: alto, magro, bigode fino, óculos escuros, caderninho; "Dia cinco, hein, Caio!")
   e **Dona Zefa** (vizinha fofoqueira de bobes e roupão florido, na janela; "Ihhh, menino…").
-- Cap. 1 "O gás acabou" (meta R$ 110; Seu Valdemar cobra R$ 50; A paga aluguel / B foge): `roteiros/caio-interativo-cap01.md`.
+- Cap. 1 "O gás acabou" (meta R$ 110; Seu Valdemar cobra R$ 50; A paga aluguel / B foge): `roteiros/caio-interativo-cap01.md`, vídeo `renders/ep10-picole-cap01.mp4` (40s; código `cartoon2d/episodios/ep10-picole-cap01.js` com botijão, isopor, barra da meta, carimbo, cartão "AGORA É COM VOCÊ" e cartões A/B reaproveitáveis).
 - Se o usuário disser que o teste não performou, voltar ao formato normal ("Na minha cidade…").
 
 ## Outros estilos do canal
