@@ -46,6 +46,12 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
   - cortes a cada ~2 s, closes para as reações, câmera sempre se movendo.
   Detalhes em `estilo-cartoon/GUIA.md` (seção "Estilo 2").
 
+## Série interativa do Caio (TESTE, a partir de dez/2026)
+- Formato em capítulos: o Caio passa por dificuldade financeira; ❤️ 1.000 curtidas = R$ 10 e ➕ 100 seguidores = R$ 10 **na história**;
+  💬 o público comenta **A ou B** e a mais votada acontece no capítulo seguinte. Na tela: barra da meta, relógio de dias, cartão "AGORA É COM VOCÊ".
+- Cap. 1: R$ 120 para o remédio da mãe em 3 dias, vendendo água no sinal (`roteiros/caio-interativo-cap01.md`).
+- Se o usuário disser que o teste não performou, voltar ao formato normal ("Na minha cidade…").
+
 ## Outros estilos do canal
 - `estilo-cartoon/GUIA.md`: análise de dois cartoons 2D narrados (regra mágica, roteiro de 2 min, legenda karaokê) e prompts para refazer.
 - `beco3d/`: animação 3D realista de 30s (Blender/Cycles), personagens fictícios.
