@@ -1,75 +1,72 @@
-# Série interativa do Caio — Capítulo 1 (teste)
+# Série interativa "O Picolé do Caio" — Capítulo 1 (teste)
 
-**Ideia:** o Caio precisa juntar R$ 120 em 3 dias para o remédio da mãe. Ele começa a vender água no sinal.
-O público joga junto: **curtida e seguir viram dinheiro na história**, e **o comentário escolhe o que acontece** no próximo capítulo.
+**Premissa:** o Caio mora com a mãe e a Lia num quartinho de aluguel apertado. Pra ajudar em casa, ele vende picolé na rua.
+Todo capítulo tem **um problema de dinheiro** e termina com **uma escolha A ou B** que o público decide nos comentários.
 
-## Regras do jogo (aparecem na tela em todo capítulo)
-| Ação | O que vale na história |
+## Regras do jogo (na tela em todo capítulo)
+| Ação | Vale na história |
 |---|---|
-| ❤️ Curtida | a cada 1.000 curtidas, +R$ 10 pro Caio |
-| ➕ Seguir | a cada 100 seguidores novos, +R$ 10 |
-| 💬 Comentar A ou B | a opção mais votada acontece no próximo capítulo |
+| ❤️ 1 curtida | **R$ 1** pro Caio |
+| ➕ 1 seguidor | **R$ 10** pro Caio |
+| 💬 Comentar **A** ou **B** | a mais votada acontece no próximo capítulo |
 
-> Use a escala "a cada 1.000 curtidas" (não "cada curtida = R$ 1"): se o vídeo explodir, a história continua crível e dura mais capítulos.
-> Deixe claro que é a **história** do Caio ("na história"), e não doação de verdade: o TikTok derruba alcance de vídeo que parece pedir curtida por caridade.
+No início do capítulo seguinte: **prestação de contas** ("o capítulo anterior teve X curtidas e Y seguidores = R$ Z") e o saldo do Caio sobe na frente do público.
 
-## Elementos fixos na tela
-- Barra **META DO REMÉDIO: R$ 6 / R$ 120** (topo)
-- Relógio **⏳ 3 DIAS** (canto)
-- Saldo do Caio no balão sobre a cabeça
-- No fim: cartão **AGORA É COM VOCÊ** com ❤️ ➕ 💬 e as opções **A** e **B**
+## Personagens fixos
+- **Caio** (protagonista): vendedor de picolé com a caixa de isopor azul e a plaquinha "PICOLÉ R$ 3".
+- **Seu Valdemar**, o cobrador do aluguel: alto e magro, bigode fino, óculos escuros, caderninho preto e caneta atrás da orelha. Bordão: **"Dia cinco, hein, Caio!"** Vilão engraçado: aparece sempre na pior hora.
+- **Dona Zefa**, a vizinha: bobes no cabelo, roupão florido, vive na janela; fofoqueira mas de bom coração. Bordão: **"Ihhh, menino…"** Às vezes ajuda, às vezes atrapalha.
+- Mãe e **Lia** (irmã de 4 anos) aparecem em casa; nada de doença ou assunto pesado.
 
-## Roteiro (≈ 40 s)
+## Capítulo 1 — "O gás acabou" (≈ 40 s)
 
 | Tempo | Narração | Na tela |
 |---|---|---|
-| 0–3 | O Caio tem três dias pra conseguir cento e vinte reais. | Close no Caio sério. ⏳ **3 DIAS** batendo. Barra da meta vazia **R$ 0 / R$ 120**. |
-| 3–6 | E quem decide o que acontece com ele… é você. | Zoom-out; ícones ❤️ ➕ 💬 pulam na tela. |
-| 6–10 | A mãe dele tá doente. E o remédio custa cento e vinte reais. | Mãe na cama tossindo; receita com **R$ 120** carimbado em vermelho. |
-| 10–14 | Ele pegou o isopor velho do avô… e foi vender água no sinal. | Caio andando com o isopor (paralaxe); plaquinha **ÁGUA R$ 2**. |
-| 14–18 | Primeira garrafa. Segunda. Terceira. Seis reais! | Moedas pulando: **+R$ 2** ×3; barra sobe para **R$ 6**. |
-| 18–22 | Até que um homem de terno passou apressado… | Carro preto / homem de terno chegando; música para (você põe na edição). |
-| 22–26 | Chutou o isopor e disse: “Sai daqui, moleque. Aqui não é lugar de criança.” | Isopor cai, garrafas rolando, água espalhada; **−R$ 30 de mercadoria**. |
-| 26–30 | Seis reais. Faltam cento e catorze. E só restam dois dias. | Caio sentado no meio-fio olhando as moedas; ⏳ **2 DIAS**. |
-| 30–35 | Agora é com você. Cada mil curtidas, dez reais pro Caio. Seguir, mais dez. | Cartão **AGORA É COM VOCÊ**: ❤️ 1.000 = R$ 10 · ➕ 100 = R$ 10 |
-| 35–40 | Comenta: A, o Caio volta pro sinal e enfrenta o homem. B, ele pede ajuda pro Seu Jair, o vizinho mais rabugento da rua. | Cartões **A** (Caio de punho fechado no sinal) e **B** (porta do Seu Jair) piscando; seta para os comentários. |
+| 0–3 | O gás acabou. E o Caio tem um dia pra conseguir cento e dez reais. | Panela no fogão, a chama faz "PUF" e apaga; botijão **VAZIO**; título **DIA 1 · META R$ 110** |
+| 3–6 | Ele tem vinte reais. O botijão custa cento e dez. | Balão de saldo **R$ 20** sobre o Caio; barra **R$ 20 / R$ 110** |
+| 6–10 | Então ele pegou a caixa de picolé e foi pra rua. Três reais cada. | Caio andando com o isopor (paralaxe), plaquinha **PICOLÉ R$ 3** |
+| 10–15 | Calor de quarenta graus. Vendeu um, dois… dez! Cinquenta reais! | Termômetro **40°**, moedas **+R$ 3** pulando; saldo sobe para **R$ 50** |
+| 15–19 | Aí a Dona Zefa gritou da janela: "Ihhh, menino… o Seu Valdemar tá te procurando." | Dona Zefa de bobes na janela, apontando |
+| 19–24 | Seu Valdemar, o cobrador do aluguel: "Dia cinco, hein, Caio! Ou me paga cinquenta agora, ou amanhã o portão tá trancado." | Seu Valdemar abre o caderninho; carimbo **ALUGUEL ATRASADO: R$ 50** |
+| 24–28 | Cinquenta reais. Exatamente o que ele ganhou. E o gás? | Caio no meio: aluguel de um lado, botijão do outro; balões **R$ 50** |
+| 28–33 | Cada curtida é um real pro Caio. Cada seguidor, dez. | Cartão **AGORA É COM VOCÊ**: ❤️ = R$ 1 · ➕ = R$ 10 |
+| 33–40 | Comenta: A, o Caio paga o aluguel e fica sem gás. B, ele sai correndo com os picolés… e o Seu Valdemar vai atrás. | Cartões **A** (Caio entregando o dinheiro) e **B** (Caio correndo, Valdemar atrás); picolé derretendo como relógio |
 
 ## Roteiro para o ElevenLabs
 ```
-O Caio tem três dias pra conseguir cento e vinte reais.
-E quem decide o que acontece com ele… é você.
-A mãe dele tá doente. E o remédio custa cento e vinte reais.
-Ele pegou o isopor velho do avô… e foi vender água no sinal.
-Primeira garrafa. Segunda. Terceira. Seis reais!
-Até que um homem de terno passou apressado…
-Chutou o isopor e disse: "Sai daqui, moleque. Aqui não é lugar de criança."
-Seis reais. Faltam cento e catorze. E só restam dois dias.
-Agora é com você. Cada mil curtidas, dez reais pro Caio. Seguir, mais dez.
-Comenta: A, o Caio volta pro sinal e enfrenta o homem. B, ele pede ajuda pro Seu Jair, o vizinho mais rabugento da rua.
+O gás acabou. E o Caio tem um dia pra conseguir cento e dez reais.
+Ele tem vinte reais. O botijão custa cento e dez.
+Então ele pegou a caixa de picolé e foi pra rua. Três reais cada.
+Calor de quarenta graus. Vendeu um, dois… dez! Cinquenta reais!
+Aí a Dona Zefa gritou da janela: "Ihhh, menino… o Seu Valdemar tá te procurando."
+Seu Valdemar, o cobrador do aluguel: "Dia cinco, hein, Caio! Ou me paga cinquenta agora, ou amanhã o portão tá trancado."
+Cinquenta reais. Exatamente o que ele ganhou. E o gás?
+Cada curtida é um real pro Caio. Cada seguidor, dez.
+Comenta: A, o Caio paga o aluguel e fica sem gás. B, ele sai correndo com os picolés… e o Seu Valdemar vai atrás.
 ```
 
 ## Legenda do post
 ```
-O Caio tem 3 dias pra salvar a mãe 😢💊
-❤️ 1.000 curtidas = R$ 10 na história
-➕ seguir = mais R$ 10
-💬 Comenta A ou B: você decide o próximo capítulo 👇
+O gás acabou e o Caio tem 1 dia pra conseguir R$ 110 🍦🔥
+❤️ cada curtida = R$ 1 pro Caio
+➕ cada seguidor = R$ 10
+💬 Comenta A ou B: você decide o que acontece amanhã 👇
 
-#caio #historiainterativa #animacao #vocedecide #desenho #reels
+#caio #historiainterativa #vocedecide #animacao #picole #desenho #reels
 ```
 
-## Como abrir o Capítulo 2 (já planejado)
-1. **Primeiros 3 s:** “Vocês escolheram **A**” (ou B) + placar dos votos na tela.
-2. **Prestação de contas:** “O capítulo 1 teve **X mil curtidas** = **R$ Y**” → a barra da meta sobe na frente do público.
-3. Continua a história com a escolha; termina de novo com nova escolha A/B e a barra mais perto da meta.
-4. Feche a série em 3–5 capítulos (remédio comprado, mãe melhor, final feliz + piada), para o público ver que o esforço “funcionou”.
+## Capítulo 2 — os dois caminhos já planejados
+Abertura: placar dos votos ("Vocês escolheram A/B") + prestação de contas (curtidas e seguidores do Cap. 1 viram reais no saldo).
 
-**Caminhos prontos para o Cap. 2**
-- **A (enfrentar):** o Caio volta e descobre que o homem de terno é o novo diretor da escola dele… e ele está sem dinheiro pro almoço. Nova escolha: vender água pra ele ou dar uma de graça?
-- **B (Seu Jair):** o rabugento tem um carrinho de pipoca parado na garagem. Topa emprestar, mas exige 50% do lucro. Nova escolha: aceitar o acordo ou negociar?
+- **Se ganhar A (paga o aluguel):** sem gás, a mãe cozinha… nada. A Dona Zefa oferece o fogão dela, mas em troca o Caio tem que vender os picolés **de limão que ninguém quer** (30 picolés, R$ 3).
+  Problema: a geladeira da Dona Zefa queima e os picolés começam a derreter.
+  **A:** vender tudo pela metade do preço agora. **B:** levar pra festa de aniversário do Bruno sem ser convidado.
+- **Se ganhar B (foge):** perseguição pelo bairro: o Caio pula o muro, passa pela feira, o Seu Valdemar escorrega numa casca de banana. O Caio escapa, mas **o isopor ficou pra trás** com 10 picolés.
+  Problema: quem achou o isopor foi o Bruno, que montou uma barraquinha com os picolés do Caio.
+  **A:** cobrar o Bruno na frente de todo mundo. **B:** propor sociedade: metade do lucro pra cada um.
 
-## Dicas para o teste
-- **Fixe um comentário seu:** “A ou B? Os votos fecham amanhã às 18h.” Prazo curto puxa comentário rápido.
-- Responda alguns comentários **com o personagem** (“O Caio leu seu comentário 🥹”).
-- Publique o Cap. 2 em até 24–48 h, enquanto o público ainda lembra.
-- Para saber se funcionou, compare com os episódios normais: comentários por mil visualizações e seguidores ganhos.
+## Regras para os próximos capítulos
+- Sempre um **problema concreto de dinheiro** (aluguel, gás, luz, material da escola, isopor quebrado, concorrência) e um **A/B claro**, com os dois lados tendo custo.
+- Mostrar sempre na tela: saldo do Caio, meta do dia, dia da semana, e o resultado da votação anterior.
+- Nada de doença ou tema pesado; o tom é aperto do dia a dia com humor.
+- Fechar arcos em 3–5 capítulos com uma vitória (ex.: botijão comprado) e começar outro problema.

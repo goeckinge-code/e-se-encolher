@@ -46,10 +46,14 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
   - cortes a cada ~2 s, closes para as reações, câmera sempre se movendo.
   Detalhes em `estilo-cartoon/GUIA.md` (seção "Estilo 2").
 
-## Série interativa do Caio (TESTE, a partir de dez/2026)
-- Formato em capítulos: o Caio passa por dificuldade financeira; ❤️ 1.000 curtidas = R$ 10 e ➕ 100 seguidores = R$ 10 **na história**;
-  💬 o público comenta **A ou B** e a mais votada acontece no capítulo seguinte. Na tela: barra da meta, relógio de dias, cartão "AGORA É COM VOCÊ".
-- Cap. 1: R$ 120 para o remédio da mãe em 3 dias, vendendo água no sinal (`roteiros/caio-interativo-cap01.md`).
+## Série interativa "O Picolé do Caio" (TESTE, a partir de dez/2026)
+- O Caio mora com a mãe e a Lia num quartinho de aluguel e **vende picolé** (isopor azul, plaquinha "PICOLÉ R$ 3").
+- Regras na história: ❤️ **1 curtida = R$ 1**, ➕ **1 seguidor = R$ 10**, 💬 o público comenta **A ou B** e a mais votada acontece no capítulo seguinte.
+  Cada capítulo abre com o resultado da votação + prestação de contas (curtidas/seguidores viram reais no saldo).
+- **Todo capítulo tem um problema concreto de dinheiro e termina com A/B** (os dois lados com custo). Nada de doença/tema pesado.
+- Personagens fixos: **Seu Valdemar** (cobrador do aluguel: alto, magro, bigode fino, óculos escuros, caderninho; "Dia cinco, hein, Caio!")
+  e **Dona Zefa** (vizinha fofoqueira de bobes e roupão florido, na janela; "Ihhh, menino…").
+- Cap. 1 "O gás acabou" (meta R$ 110; Seu Valdemar cobra R$ 50; A paga aluguel / B foge): `roteiros/caio-interativo-cap01.md`.
 - Se o usuário disser que o teste não performou, voltar ao formato normal ("Na minha cidade…").
 
 ## Outros estilos do canal
