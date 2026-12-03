@@ -198,7 +198,7 @@ setChar = function (id, st) {
 function hold(pid, cid, side = 'L', o = {}) {
   const p = $(pid), f = $(cid + '-fore' + side); if (!p || !f) return;
   const hp = f.querySelector('.hp'), par = p.parentNode;
-  const A = hp.getScreenCTM(), B = par.getScreenCTM(); if (!A || !B) return;
+  const A = hp.getScreenCTM(), B = par.getScreenCTM(); if (!A || !B || Math.abs(A.a * A.d - A.b * A.c) < 1e-9 || Math.abs(B.a * B.d - B.b * B.c) < 1e-9) { p.setAttribute('display', 'none'); return; }
   const M = B.inverse().multiply(A);
   const sc = Math.sqrt(Math.abs(M.a * M.d - M.b * M.c)), s = (o.s ?? 1);
   p.setAttribute('display', 'inline');
@@ -208,7 +208,7 @@ function hold(pid, cid, side = 'L', o = {}) {
 // ponto da mão em coordenadas da cena (para moedas/objetos que saem da mão)
 function handXY(cid, side = 'L', ref) {
   const f = $(cid + '-fore' + side); if (!f) return [0, 0];
-  const A = f.querySelector('.hp').getScreenCTM(), B = (ref || $(cid).parentNode).getScreenCTM(); if (!A || !B) return [0, 0];
+  const A = f.querySelector('.hp').getScreenCTM(), B = (ref || $(cid).parentNode).getScreenCTM(); if (!A || !B || Math.abs(B.a * B.d - B.b * B.c) < 1e-9) return [0, 0];
   const M = B.inverse().multiply(A); return [M.e, M.f];
 }
 
