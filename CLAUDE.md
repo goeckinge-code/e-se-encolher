@@ -62,6 +62,7 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
 - Cap. 1 "O gás acabou" (meta R$ 110; Seu Valdemar cobra R$ 50; A paga aluguel / B foge): `roteiros/caio-interativo-cap01.md`, vídeo `renders/ep10-picole-cap01.mp4` (40s; código `cartoon2d/episodios/ep10-picole-cap01.js` com botijão, isopor, barra da meta, carimbo, cartão "AGORA É COM VOCÊ" e cartões A/B reaproveitáveis).
 - Cap. 2 "Guerra de picolé" (venceu A; prestação de contas; gás comprado; o Bruno vende a R$ 2 na frente; A baixa pra R$ 1,50 / B picolé de sabor maluco): `roteiros/caio-interativo-cap02.md`, vídeo `renders/ep11-picole-cap02.mp4` (42s). Cap. 1 rendeu 84 curtidas + 20 seguidores = R$ 284 (constantes `CURTIDAS`, `SEGUIDORES` no topo do código); saldo depois do gás R$ 174. A % da votação na tela (68%/32%) é ilustrativa.
 - Cap. 3 "O Picolé Maluco" (venceu B; Cap. 2 rendeu 45 curtidas + 10 seguidores = R$ 145; manga com pimenta a R$ 5 vira febre, saldo R$ 409; isopor pequeno; A compra freezer velho de R$ 300 / B vira sócio do Bruno): `roteiros/caio-interativo-cap03.md`, vídeo `renders/ep12-picole-cap03.mp4` (48s).
+- Cap. 4 "O freezer barulhento" (venceu A; Cap. 3 rendeu 41 curtidas + 6 seguidores = R$ 101; freezer −R$ 300, faz VRRRUUM; vende 60 picolés, saldo R$ 510; conta de luz R$ 180; A paga a luz / B garagem do Seu Jair por R$ 10/dia + picolé): `roteiros/caio-interativo-cap04.md`, vídeo `renders/ep13-picole-cap04.mp4` (48s).
 - Se o usuário disser que o teste não performou, voltar ao formato normal ("Na minha cidade…").
 
 ## Outros estilos do canal
