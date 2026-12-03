@@ -395,7 +395,7 @@ shot(39.5, 48.0, () => {
       setChar(j.id, { x: 640, y: 1410, scale: .45, t: lt, flip: 1, mouth: lt % 1.6 < .8 ? 'smile' : 'puff', eyes: 'happy', armL: 25, elbowL: K((lt * .62) % 1, [[0, 40], [.4, 125], [.6, 125], [1, 40]]), seed: 23 });
       hold('mB', j.id, 'L', { s: .45 });
       setChar(kB.id, { x: 830, y: 1410, scale: .42, t: lt, flip: 1, mouth: 'flat', eyes: 'half', brow: .5, seed: 24, lookX: 10 });
-      $('tgB').setAttribute('transform', `translate(780,${1080 + Math.sin(lt * 4) * 6}) rotate(6) scale(.8)`);
+      $('tgB').setAttribute('transform', `translate(800,${1190 + Math.sin(lt * 4) * 6}) rotate(6) scale(.75)`);
       const melt = clamp(lt / 8.5);
       $('melt').setAttribute('transform', `translate(930,1580) scale(1.3,${1.3 * (1 - melt * .5)})`);
       $('drip').setAttribute('cy', 80 + melt * 60); $('drip').setAttribute('rx', 20 + melt * 40);
