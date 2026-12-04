@@ -1,0 +1,43 @@
+Episódio 14 (estilo 2, motor novo): "Na minha cidade, cada fofoca custa cinco reais."
+
+ELEVENLABS (copiar e colar)
+Na minha cidade, cada fofoca custa cinco reais.
+E o dinheiro vai pra pessoa de quem você falou.
+Eu sou o Caio. E eu sei um segredo do Bruno.
+Contei pra Ana: "Ele dorme de ursinho."
+Menos cinco.
+A Ana contou pra Dona Cida.
+Menos cinco.
+A Dona Cida contou pro bairro inteiro.
+Menos cinco, menos cinco, menos cinco…
+No fim do dia, o Bruno tava rico.
+Hoje ele tá na praça, gritando os próprios segredos…
+…pra ver se alguém espalha.
+
+TEXTO
+Na minha cidade, cada fofoca custa cinco reais.
+E o dinheiro vai pra pessoa de quem você falou.
+Eu sou o Caio. E eu sei um segredo do Bruno.
+Contei pra Ana: “Ele dorme de ursinho.”
+Menos cinco.
+A Ana contou pra Dona Cida.
+Menos cinco.
+A Dona Cida contou pro bairro inteiro.
+Menos cinco, menos cinco, menos cinco…
+No fim do dia, o Bruno tava rico.
+Hoje ele tá na praça, gritando os próprios segredos…
+…pra ver se alguém espalha.
+
+COM TEMPOS
+[0:00.3 - 0:02.8] Na minha cidade, cada fofoca custa cinco reais.
+[0:03.0 - 0:05.2] E o dinheiro vai pra pessoa de quem você falou.
+[0:05.4 - 0:07.8] Eu sou o Caio. E eu sei um segredo do Bruno.
+[0:08.0 - 0:10.2] Contei pra Ana: “Ele dorme de ursinho.”
+[0:10.4 - 0:11.8] Menos cinco.
+[0:12.0 - 0:14.2] A Ana contou pra Dona Cida.
+[0:14.4 - 0:15.8] Menos cinco.
+[0:16.0 - 0:18.6] A Dona Cida contou pro bairro inteiro.
+[0:18.8 - 0:21.4] Menos cinco, menos cinco, menos cinco…
+[0:21.6 - 0:24.0] No fim do dia, o Bruno tava rico.
+[0:24.2 - 0:26.8] Hoje ele tá na praça, gritando os próprios segredos…
+[0:27.0 - 0:29.8] …pra ver se alguém espalha.
