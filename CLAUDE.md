@@ -66,7 +66,9 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
 - **Teste encerrado (dez/2026): o formato A/B não viralizou. Voltar ao formato normal "Na minha cidade…" (30 s, falas curtas, contagem "menos cinco", virada engraçada no fim).** Só fazer novo capítulo do Picolé se o usuário pedir.
 
 ## Projeto à parte: apresentação do app de gamificação para marcenaria (dez/2026)
-- Pitch de ~3min17s no estilo do mundo do Caio (estilo 2): `cartoon2d/episodios/ep15-marcenaria.js` → `renders/ep15-marcenaria.mp4`; roteiro em `roteiros/marcenaria-apresentacao.md`.
+- Pitch no estilo do mundo do Caio (estilo 2): `cartoon2d/episodios/ep15-marcenaria.js` → `renders/ep15-marcenaria.mp4` (sem voz) e `renders/ep15-marcenaria-com-voz.mp4` (2min36s, narração do usuário + efeitos); roteiro em `roteiros/marcenaria-apresentacao.md`.
+- Narração gravada: as falas foram alinhadas ao áudio (espeak-ng + DTW de MFCC, pausas do `silencedetect`); `LINES` tem os tempos novos e `OLDL`/`TMAP` re-cronometram a animação antiga.
+- **Efeitos sonoros:** `cartoon2d/sons.py <ep> <narracao> [video]` sintetiza os efeitos (pop, whoosh, ding, moeda, carimbo, tique, boing, notificação, tada…) e mixa com a narração (ducking), lendo `episodios/<ep>.sons.json` (`narracao`: trechos do áudio e onde entram; `eventos`: [t, som, vol, args]). Efeitos discretos, sem exagero.
 - Apresentadores jovens (proporção de adulto, `kid: 0`): Caio 17 (problema), Arthur 18 (óculos, camisa azul, calça; solução), João 16 (cabelo cacheado, camiseta roxa; implementação). Idades na tela (cartão de nome e etiquetas).
 - Não é episódio da série de dinheiro; não contar como tema usado.
 

@@ -1,59 +1,66 @@
 // Episódio 15 (estilo 2, motor novo): apresentação do app de gamificação para marcenarias.
 // Três apresentadores jovens: Caio (17) fala do problema, Arthur (18) da solução e João (16) da implementação e da produtividade.
-DUR = 197.5;
+DUR = 156.5;
 LINES = [
-  [3.2, 4.3, 'Olá, pessoal!'],
-  [4.9, 10.4, 'Todo mundo que trabalha ou conhece o dia a dia de uma marcenaria'],
-  [10.7, 13.8, 'sabe que talento e esforço não faltam.'],
-  [14.3, 18.6, 'Mas, na prática, muitas oficinas sofrem com três grandes problemas:'],
-  [19.1, 20.6, 'atrasos nas entregas,'],
-  [20.9, 24.0, 'falta de visibilidade do andamento dos projetos'],
-  [24.3, 26.2, 'e desmotivação da equipe.'],
-  [26.8, 31.1, 'Muitas vezes, as tarefas são passadas de boca em boca'],
-  [31.4, 34.1, 'ou em papéis que se perdem.'],
-  [34.6, 39.8, 'O gestor não sabe exatamente em que pé está cada móvel —'],
-  [40.0, 45.5, 'se ainda está no corte, na fita de borda ou na montagem —'],
-  [45.8, 48.9, 'e o marceneiro trabalha no piloto automático,'],
-  [49.2, 50.7, 'sem metas claras'],
-  [51.0, 54.9, 'e sem um reconhecimento direto pelo seu esforço diário.'],
-  [55.5, 56.6, 'O resultado?'],
-  [57.1, 60.6, 'Retrabalho, gargalos na produção e queda na produtividade.'],
-  [62.8, 67.1, 'Para resolver isso, nós criamos uma plataforma web e aplicativo'],
-  [67.4, 71.3, 'que transforma a rotina da marcenaria através da gamificação.'],
-  [71.8, 74.9, 'A nossa ideia é simples e direta:'],
-  [75.5, 79.8, 'transformamos cada etapa da produção de um móvel em missões.'],
-  [80.3, 81.4, 'Funciona assim:'],
-  [82.0, 84.7, 'quando um projeto entra na oficina,'],
-  [85.0, 88.9, 'ele é dividido em etapas claras no sistema, como:'],
-  [89.5, 91.8, 'Leitura e conferência de projeto;'],
-  [92.0, 93.5, 'Corte das chapas;'],
-  [93.8, 96.1, 'Colagem de fita e usinagem;'],
-  [96.4, 97.9, 'Pré-montagem e acabamento.'],
-  [98.5, 103.6, 'O próprio marceneiro acessa o aplicativo pelo celular ou tablet da oficina,'],
-  [103.9, 106.2, 'escolhe ou visualiza sua tarefa'],
-  [106.5, 111.2, 'e, assim que termina, ele mesmo marca a missão como concluída.'],
-  [111.7, 114.4, 'Com um clique, ele ganha pontos'],
-  [114.7, 121.0, 'e o sistema atualiza o status do projeto em tempo real para toda a equipe.'],
-  [123.2, 127.1, 'E como isso vai aumentar a produtividade na prática'],
-  [127.4, 129.3, 'e como vamos implementar?'],
-  [129.8, 132.9, 'A implementação é rápida e sem burocracia:'],
-  [133.5, 135.4, 'não exige computadores caros,'],
-  [135.7, 141.2, 'apenas o acesso ao nosso site ou app na própria bancada de trabalho,'],
-  [141.5, 145.0, 'com treinamento de poucos minutos para a equipe.'],
-  [145.5, 149.4, 'O grande motor da produtividade aqui é o engajamento.'],
-  [150.0, 155.5, 'Ao longo do mês, cada missão concluída soma pontos no perfil do profissional.'],
-  [156.0, 161.5, 'No final do mês, o sistema gera automaticamente um ranking dos melhores marceneiros.'],
-  [162.1, 164.8, 'E o melhor: todo mundo ganha.'],
-  [165.3, 168.8, 'Teremos premiações especiais para o topo do ranking,'],
-  [169.2, 171.5, 'mas também uma bonificação coletiva'],
-  [171.8, 176.4, 'quando a marcenaria bater a meta mensal de entregas no prazo.'],
-  [177.0, 180.1, 'Com isso, a gente elimina a microgestão,'],
-  [180.4, 182.7, 'dá autonomia para o marceneiro,'],
-  [183.0, 184.1, 'reduz atrasos'],
-  [184.4, 187.9, 'e cria um ambiente de trabalho mais leve,'],
-  [188.2, 191.3, 'competitivo de forma saudável e altamente produtivo.'],
-  [191.9, 193.0, 'Muito obrigado!'],
+  [3.2, 4.03, 'Olá, pessoal!'],
+  [4.42, 8.12, 'Todo mundo que trabalha ou conhece o dia a dia de uma marcenaria'],
+  [8.12, 10.69, 'sabe que talento e esforço não faltam.'],
+  [11.11, 15.44, 'Mas, na prática, muitas oficinas sofrem com três grandes problemas:'],
+  [15.83, 17.17, 'atrasos nas entregas,'],
+  [17.43, 20.32, 'falta de visibilidade do andamento dos projetos'],
+  [20.51, 22.1, 'e desmotivação da equipe.'],
+  [22.64, 25.88, 'Muitas vezes, as tarefas são passadas de boca em boca'],
+  [25.88, 27.39, 'ou em papéis que se perdem.'],
+  [27.83, 31.27, 'O gestor não sabe exatamente em que pé está cada móvel —'],
+  [31.51, 34.7, 'se ainda está no corte, na fita de borda ou na montagem —'],
+  [34.97, 37.48, 'e o marceneiro trabalha no piloto automático,'],
+  [37.48, 38.76, 'sem metas claras'],
+  [38.92, 41.95, 'e sem um reconhecimento direto pelo seu esforço diário.'],
+  [42.41, 43.12, 'O resultado?'],
+  [43.47, 47.42, 'Retrabalho, gargalos na produção e queda na produtividade.'],
+  [49.76, 53.66, 'Para resolver isso, nós criamos uma plataforma web e aplicativo'],
+  [53.66, 57.46, 'que transforma a rotina da marcenaria através da gamificação.'],
+  [57.88, 59.9, 'A nossa ideia é simples e direta:'],
+  [60.24, 64.0, 'transformamos cada etapa da produção de um móvel em missões.'],
+  [64.43, 65.14, 'Funciona assim:'],
+  [65.56, 67.31, 'quando um projeto entra na oficina,'],
+  [67.48, 69.91, 'ele é dividido em etapas claras no sistema, como:'],
+  [70.1, 72.63, 'Leitura e conferência de projeto;'],
+  [72.96, 74.0, 'Corte das chapas;'],
+  [74.32, 76.07, 'Colagem de fita e usinagem;'],
+  [76.41, 77.95, 'Pré-montagem e acabamento.'],
+  [78.47, 82.74, 'O próprio marceneiro acessa o aplicativo pelo celular ou tablet da oficina,'],
+  [82.96, 85.12, 'escolhe ou visualiza sua tarefa'],
+  [85.32, 88.88, 'e, assim que termina, ele mesmo marca a missão como concluída.'],
+  [89.32, 91.16, 'Com um clique, ele ganha pontos'],
+  [91.32, 95.56, 'e o sistema atualiza o status do projeto em tempo real para toda a equipe.'],
+  [97.86, 100.72, 'E como isso vai aumentar a produtividade na prática'],
+  [100.72, 102.13, 'e como vamos implementar?'],
+  [102.64, 105.25, 'A implementação é rápida e sem burocracia:'],
+  [105.59, 107.18, 'não exige computadores caros,'],
+  [107.37, 111.22, 'apenas o acesso ao nosso site ou app na própria bancada de trabalho,'],
+  [111.41, 113.73, 'com treinamento de poucos minutos para a equipe.'],
+  [114.14, 117.47, 'O grande motor da produtividade aqui é o engajamento.'],
+  [117.92, 122.24, 'Ao longo do mês, cada missão concluída soma pontos no perfil do profissional.'],
+  [122.66, 127.63, 'No final do mês, o sistema gera automaticamente um ranking dos melhores marceneiros.'],
+  [127.99, 130.0, 'E o melhor: todo mundo ganha.'],
+  [130.39, 133.14, 'Teremos premiações especiais para o topo do ranking,'],
+  [133.33, 135.52, 'mas também uma bonificação coletiva'],
+  [135.52, 138.68, 'quando a marcenaria bater a meta mensal de entregas no prazo.'],
+  [139.11, 141.51, 'Com isso, a gente elimina a microgestão,'],
+  [141.71, 143.35, 'dá autonomia para o marceneiro,'],
+  [143.53, 144.62, 'reduz atrasos'],
+  [144.79, 146.96, 'e cria um ambiente de trabalho mais leve,'],
+  [147.16, 150.71, 'competitivo de forma saudável e altamente produtivo.'],
+  [151.19, 152.06, 'Muito obrigado!'],
 ];
+// tempos antigos (animação foi montada neles); o vídeo é re-cronometrado pela narração gravada
+const OLDL = [[3.2,4.3], [4.9,10.4], [10.7,13.8], [14.3,18.6], [19.1,20.6], [20.9,24.0], [24.3,26.2], [26.8,31.1], [31.4,34.1], [34.6,39.8], [40.0,45.5], [45.8,48.9], [49.2,50.7], [51.0,54.9], [55.5,56.6], [57.1,60.6], [62.8,67.1], [67.4,71.3], [71.8,74.9], [75.5,79.8], [80.3,81.4], [82.0,84.7], [85.0,88.9], [89.5,91.8], [92.0,93.5], [93.8,96.1], [96.4,97.9], [98.5,103.6], [103.9,106.2], [106.5,111.2], [111.7,114.4], [114.7,121.0], [123.2,127.1], [127.4,129.3], [129.8,132.9], [133.5,135.4], [135.7,141.2], [141.5,145.0], [145.5,149.4], [150.0,155.5], [156.0,161.5], [162.1,164.8], [165.3,168.8], [169.2,171.5], [171.8,176.4], [177.0,180.1], [180.4,182.7], [183.0,184.1], [184.4,187.9], [188.2,191.3], [191.9,193.0]];
+const H1 = 47.82, H2 = 95.96;
+const TMAP_K = (() => { const k = [[0, 0]]; LINES.forEach((l, i) => { k.push([l[0], OLDL[i][0]], [l[1], OLDL[i][1]]); if (i === 15) k.push([H1, 61.0]); if (i === 31) k.push([H2, 121.4]); }); k.push([DUR, 197.5]); return k; })();
+const TMAP = t => { const k = TMAP_K; if (t <= 0) return 0; for (let i = 0; i < k.length - 1; i++) if (t <= k[i + 1][0]) return k[i][1] + (k[i + 1][1] - k[i][1]) * (t - k[i][0]) / Math.max(1e-6, k[i + 1][0] - k[i][0]); return k[k.length - 1][1] + (t - k[k.length - 1][0]); };
+{ const _shot = shot; shot = (t0, t1, build) => _shot(t0, t1, () => { const r = build(), o0 = TMAP(t0); const m = lt => TMAP(t0 + lt) - o0; return { svg: r.svg, cam: r.cam ? lt => r.cam(m(lt)) : undefined, update: lt => r.update(m(lt)) }; }); }
+
 
 // ------------------------------------------------------------------ elenco (jovens: proporção de adulto)
 const CAIO = { ...LOOK.caio, kid: 0 };
@@ -127,7 +134,7 @@ const calendario = id => `<g id="${id}"><rect x="-170" y="-200" width="340" heig
   <g id="${id}st" display="none"><g transform="rotate(-16)"><rect x="-220" y="-56" width="440" height="112" rx="16" fill="none" stroke="#e8453c" stroke-width="14"/><text y="34" text-anchor="middle" ${LK} font-size="90" fill="#e8453c">ATRASADO</text></g></g></g>`;
 const relogio = id => `<g id="${id}"><circle r="110" fill="#fff" ${st7}/><circle r="10" fill="${OL2}"/><path id="${id}h" d="M0,0 L0,-80" stroke="#e8453c" stroke-width="10" stroke-linecap="round"/><path id="${id}m" d="M0,0 L50,0" stroke="${OL2}" stroke-width="12" stroke-linecap="round"/>${[0, 1, 2, 3].map(i => `<rect x="-5" y="-100" width="10" height="20" fill="${OL2}" transform="rotate(${i * 90})"/>`).join('')}</g>`;
 const bateria = id => `<g id="${id}" display="none"><rect x="-110" y="-56" width="220" height="112" rx="20" fill="#fff" ${st7}/><rect x="110" y="-24" width="24" height="48" rx="6" fill="${OL2}"/><rect id="${id}f" x="-94" y="-40" width="60" height="80" rx="10" fill="#e8453c"/></g>`;
-const placaSt = (id, txt, col) => `<g id="${id}"><rect x="-150" y="-60" width="300" height="100" rx="18" fill="${col}" ${st7}/><text y="12" text-anchor="middle" ${LK} font-size="${txt.length > 10 ? 40 : 52}" fill="#fff" stroke="${OL2}" stroke-width="6" paint-order="stroke">${txt}</text><rect x="-10" y="40" width="20" height="120" fill="#8a5a32" ${st5}/></g>`;
+const placaSt = (id, txt, col) => `<g id="${id}"><rect x="-150" y="-60" width="300" height="100" rx="18" fill="${col}" ${st7}/><text y="12" text-anchor="middle" ${LK} font-size="${txt.length > 10 ? 40 : txt.length > 6 ? 44 : 52}" fill="#fff" stroke="${OL2}" stroke-width="6" paint-order="stroke">${txt}</text><rect x="-10" y="40" width="20" height="120" fill="#8a5a32" ${st5}/></g>`;
 const engrenagem = (id, r, col, v, cx, cy) => `<g class="amb-spin" data-v="${v}" data-cx="${cx}" data-cy="${cy}"><g transform="translate(${cx},${cy})">${Array.from({ length: 10 }, (_, i) => `<rect x="-${r * .16}" y="${-r - r * .22}" width="${r * .32}" height="${r * .4}" rx="6" fill="${col}" ${st5} transform="rotate(${i * 36})"/>`).join('')}<circle r="${r}" fill="${col}" ${st7}/><circle r="${r * .35}" fill="#fff" ${st7}/></g></g>`;
 const cronometro = id => `<g id="${id}" display="none"><rect x="-20" y="-150" width="40" height="34" rx="8" fill="#9aa3b5" ${st5}/><circle r="120" fill="#fff" ${st7}/><circle r="120" fill="none" stroke="#3fae6a" stroke-width="16"/><path id="${id}h" d="M0,0 L0,-90" stroke="#e8453c" stroke-width="10" stroke-linecap="round"/><circle r="10" fill="${OL2}"/><text y="64" text-anchor="middle" ${LK} font-size="50" fill="${OL2}">5 MIN</text></g>`;
 const computador = id => `<g id="${id}"><rect x="-220" y="-300" width="440" height="290" rx="20" fill="#3b3558" ${st7}/><rect x="-196" y="-276" width="392" height="230" rx="10" fill="#7fc8f5"/><path d="M-160,-90 l80,-80 l60,50 l100,-110" fill="none" stroke="#fff" stroke-width="10"/><rect x="-30" y="-10" width="60" height="60" fill="#9aa3b5" ${st5}/><rect x="-120" y="40" width="240" height="30" rx="10" fill="#9aa3b5" ${st5}/>
@@ -465,7 +472,7 @@ shot(L(14), L(15), () => {
 });
 
 // retrabalho, gargalos, queda na produtividade
-shot(L(15), 61.0, () => {
+shot(L(15), H1, () => {
   const c = mk('caio', CAIO);
   const svg = rays('ry15', '#ffd9d2', '#ffc7bd') + grafico('gf15', false) + `<g>${c.svg}</g>` + tagS('tg15a', 'RETRABALHO', '#e8453c', 86) + tagS('tg15b', 'GARGALOS', '#f5a623', 86) + tagS('tg15c', 'QUEDA!', '#e8453c', 110);
   return {
@@ -480,7 +487,7 @@ shot(L(15), 61.0, () => {
 });
 
 // passagem: Caio entrega o tablet pro Arthur
-shot(61.0, L(16), () => {
+shot(H1, L(16), () => {
   const c = mk('caio', CAIO), a = mk('caio', ARTHUR);
   const svg = oficina('o15b') + `<g>${a.svg}</g><g>${c.svg}</g>` + tablet('tb15') + etiq('e15', 'ARTHUR', 18, '#3b6fc4');
   return {
@@ -652,7 +659,7 @@ shot(L(30), L(31), () => {
 });
 
 // o status do projeto atualiza em tempo real para toda a equipe
-shot(L(31), 121.4, () => {
+shot(L(31), H2, () => {
   const g = mk('caio', GESTOR), b = mk('caio', MARC2), d = mk('caio', MARC3);
   const ping = id => `<g id="${id}" display="none">${[0, 1, 2].map(i => `<path d="M${-30 - i * 22},${-30 - i * 22} A${42 + i * 31},${42 + i * 31} 0 0 1 ${30 + i * 22},${-30 - i * 22}" fill="none" stroke="#3fae6a" stroke-width="10" stroke-linecap="round"/>`).join('')}</g>`;
   const svg = oficina('o31') + celularGrande('ph31') + `<g>${b.svg}</g><g>${d.svg}</g><g>${g.svg}</g>` + celular('cl31a') + celular('cl31b') + celular('cl31c') + ping('pg31a') + ping('pg31b') + ping('pg31c') + tagS('tg31', 'TEMPO REAL', '#3fae6a', 100);
@@ -676,7 +683,7 @@ shot(L(31), 121.4, () => {
 });
 
 // passagem: Arthur chama o João
-shot(121.4, L(32), () => {
+shot(H2, L(32), () => {
   const a = mk('caio', ARTHUR), j = mk('caio', JOAO);
   const svg = oficina('o31b') + `<g>${a.svg}</g><g>${j.svg}</g>` + etiq('e31', 'JOÃO', 16, '#8a5fc8');
   return {
