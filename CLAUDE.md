@@ -65,6 +65,11 @@ Vídeo vertical 9:16 (1080x1920), ~63s, para TikTok/Shorts, sem voz: o dono do c
 - Cap. 4 "O freezer barulhento" (venceu A; Cap. 3 rendeu 41 curtidas + 6 seguidores = R$ 101; freezer −R$ 300, faz VRRRUUM; vende 60 picolés, saldo R$ 510; conta de luz R$ 180; A paga a luz / B garagem do Seu Jair por R$ 10/dia + picolé): `roteiros/caio-interativo-cap04.md`, vídeo `renders/ep13-picole-cap04.mp4` (48s).
 - **Teste encerrado (dez/2026): o formato A/B não viralizou. Voltar ao formato normal "Na minha cidade…" (30 s, falas curtas, contagem "menos cinco", virada engraçada no fim).** Só fazer novo capítulo do Picolé se o usuário pedir.
 
+## Projeto à parte: apresentação do app de gamificação para marcenaria (dez/2026)
+- Pitch de ~3min17s no estilo do mundo do Caio (estilo 2): `cartoon2d/episodios/ep15-marcenaria.js` → `renders/ep15-marcenaria.mp4`; roteiro em `roteiros/marcenaria-apresentacao.md`.
+- Apresentadores jovens (proporção de adulto, `kid: 0`): Caio 17 (problema), Arthur 18 (óculos, camisa azul, calça; solução), João 16 (cabelo cacheado, camiseta roxa; implementação). Idades na tela (cartão de nome e etiquetas).
+- Não é episódio da série de dinheiro; não contar como tema usado.
+
 ## Outros estilos do canal
 - `estilo-cartoon/GUIA.md`: análise de dois cartoons 2D narrados (regra mágica, roteiro de 2 min, legenda karaokê) e prompts para refazer.
 - `beco3d/`: animação 3D realista de 30s (Blender/Cycles), personagens fictícios.
